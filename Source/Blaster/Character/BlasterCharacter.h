@@ -18,7 +18,19 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-				/*  EnhancedInput  */
+
+	
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
+	
+
+protected:
+	virtual void BeginPlay() override;
+	
+	void AimOffset(float DeltaTime);
+	void CalculateAO_Pitch();
+
+					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputMappingContext* BlasterMappingContext;
 	UPROPERTY(EditAnywhere, Category = Input)
@@ -29,20 +41,18 @@ public:
 	UInputAction* JumpAction;
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* EPressedAction;
-	
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
-	
-
-protected:
-	virtual void BeginPlay() override;
-	
-					/*  Input  */
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* CrouchAction;
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* AimAction;
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue& Value);
 	void JumpPressed(const struct FInputActionValue& Value);
 	void JumpReleased(const struct FInputActionValue& Value);
 	void EquipButtonPressed();
+	void CrouchButtonPressed();
+	void AimButtonPressed();
+	void AimButtonReleased();
 
 private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
@@ -60,8 +70,6 @@ private:
 				/*  Components */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	class UCombatComponent* Combat;
-	
-	
 
 	//Look
 	UPROPERTY(VisibleAnywhere, Category = Camera)
@@ -69,6 +77,27 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = Camera)
 	class UCameraComponent* FollowCamera;
 	
+	float AO_Yaw;
+	float InterpAO_Yaw;
+	float AO_Pitch;
+	FRotator StartingAimRotation;
+	
+	bool bRotateRootBone;
+	float TurnThreshold = 0.5f;
+	FRotator ProxyRotationLastFrame;
+	FRotator ProxyRotation;
+	float ProxyYaw;
+	float TimeSinceLastMovementReplication;
+	
 public:
 	void SetOverlappingWeapon(AWeapon* Weapon);
+	
+	AWeapon* GetEquippedWeapon();
+	
+	FORCEINLINE float GetAO_Yaw() const { return AO_Yaw; }
+	FORCEINLINE float GetAO_Pitch() const { return AO_Pitch; }
+	float CalculateSpeed() const;
+
+	bool IsWeaponEquipped();
+	bool IsAiming();
 };

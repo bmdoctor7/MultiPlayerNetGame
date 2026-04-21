@@ -21,21 +21,37 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	void EquipWeapon(class AWeapon* WeaponToEquip);
+	
 protected:
 	virtual void BeginPlay() override;
+					/*  Rep_Notify  */
 	UFUNCTION()
 	void OnRep_EquippedWeapon();
+	
+	void SetAiming(bool bIsAiming);
+	UFUNCTION(Server, Reliable)
+	void ServerSetAiming(bool bIsAiming); //服务器执行（客户端瞄准要让服务器知道并同步给其他客户端）
 	
 	void AttachActorToRightHand(AActor* ActorToAttach);
 	//void AttachActorToLeftHand(AActor* ActorToAttach);
 	void AttachFlagToLeftHand(AWeapon* Flag);
+	
 private:	
+	UPROPERTY(EditAnywhere)
+	float BaseWalkSpeed;
+	UPROPERTY(EditAnywhere)
+	float AimWalkSpeed;
+	
 	UPROPERTY()
 	class ABlasterCharacter* Character;
 
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	AWeapon* EquippedWeapon;
 	
-
+	UPROPERTY(ReplicatedUsing = OnRep_Aiming)
+	bool bAiming = false;
+	bool bAimButtonPressed = false;
+	UFUNCTION()
+	void OnRep_Aiming();
 		
 };

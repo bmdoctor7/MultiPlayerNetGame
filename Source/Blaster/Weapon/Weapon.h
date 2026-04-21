@@ -65,5 +65,7 @@ private:
 	
 public:
 	void SetWeaponState(EWeaponState State);
+	
+	//FORCEINLINE EWeaponType GetWeaponType() const { return WeaponType; }
 
 };
