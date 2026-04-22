@@ -3,6 +3,7 @@
 
 #include "CombatComponent.h"
 
+#include "Blaster/BlasterTypes/CombatState.h"
 #include "Blaster/Character/BlasterCharacter.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Engine/SkeletalMeshSocket.h"
@@ -92,6 +93,50 @@ void UCombatComponent::ServerSetAiming_Implementation(bool bIsAiming)
 		Character->GetCharacterMovement()->MaxWalkSpeed = bIsAiming ? AimWalkSpeed : BaseWalkSpeed;
 	}
 }
+
+#pragma region Fire
+void UCombatComponent::FireButtonPressed(bool bPressed)
+{
+	bFireButtonPressed = bPressed;
+	if (bFireButtonPressed)
+	{
+		Fire();
+	}
+}
+void UCombatComponent::Fire()
+{
+	if (CanFire())
+	{
+		bCanFire = false;
+		if (EquippedWeapon)
+		{
+			//CrosshairShootingFactor = .75f;
+
+			switch (EquippedWeapon->FireType)
+			{
+			case EFireType::EFT_Projectile:
+				//FireProjectileWeapon();
+				break;
+			case EFireType::EFT_HitScan:
+				//FireHitScanWeapon();
+				break;
+			case EFireType::EFT_Shotgun:
+				//FireShotgun();
+				break;
+			}
+		}
+		//StartFireTimer();
+	}
+}
+
+bool UCombatComponent::CanFire()
+{
+	if (EquippedWeapon == nullptr) return false;
+	//if (!EquippedWeapon->IsEmpty() && bCanFire && CombatState == ECombatState::ECS_Reloading && EquippedWeapon->GetWeaponType() == EWeaponType::EWT_Shotgun) return true;
+	//if (bLocallyReloading) return false;
+	return !EquippedWeapon->IsEmpty() && bCanFire && CombatState == ECombatState::ECS_Unoccupied;
+}
+#pragma endregion
 
 void UCombatComponent::AttachActorToRightHand(AActor* ActorToAttach)
 {

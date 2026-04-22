@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "InputMappingContext.h"
 #include "InputAction.h"
+#include "Blaster/BlasterTypes/TurningInPlace.h"
 #include "GameFramework/Character.h"
 #include "BlasterCharacter.generated.h"
 
@@ -45,6 +46,8 @@ protected:
 	UInputAction* CrouchAction;
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* AimAction;
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* FireAction;
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue& Value);
 	void JumpPressed(const struct FInputActionValue& Value);
@@ -53,6 +56,8 @@ protected:
 	void CrouchButtonPressed();
 	void AimButtonPressed();
 	void AimButtonReleased();
+	void FireButtonPressed();
+	void FireButtonReleased();
 
 private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
@@ -76,7 +81,7 @@ private:
 	class USpringArmComponent* CameraBoom;
 	UPROPERTY(VisibleAnywhere, Category = Camera)
 	class UCameraComponent* FollowCamera;
-	
+	//AimOffset
 	float AO_Yaw;
 	float InterpAO_Yaw;
 	float AO_Pitch;
@@ -89,13 +94,18 @@ private:
 	float ProxyYaw;
 	float TimeSinceLastMovementReplication;
 	
-public:
-	void SetOverlappingWeapon(AWeapon* Weapon);
+	//原地转身
+	ETurningInPlace TurningInPlace;
+	void TurnInPlace(float DeltaTime);
 	
-	AWeapon* GetEquippedWeapon();
+public:
+	void SetOverlappingWeapon(AWeapon* Weapon); //设置拾取武器UI
+	AWeapon* GetEquippedWeapon() const; //返回战斗组件正在装备的武器
 	
 	FORCEINLINE float GetAO_Yaw() const { return AO_Yaw; }
 	FORCEINLINE float GetAO_Pitch() const { return AO_Pitch; }
+	FORCEINLINE ETurningInPlace GetTurningInPlace() const { return TurningInPlace; }
+	
 	float CalculateSpeed() const;
 
 	bool IsWeaponEquipped();

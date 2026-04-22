@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Blaster/BlasterTypes/CombatState.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Components/ActorComponent.h"
 #include "CombatComponent.generated.h"
@@ -36,6 +37,10 @@ protected:
 	//void AttachActorToLeftHand(AActor* ActorToAttach);
 	void AttachFlagToLeftHand(AWeapon* Flag);
 	
+	void Fire();
+	void FireButtonPressed(bool bPressed);
+
+	
 private:	
 	UPROPERTY(EditAnywhere)
 	float BaseWalkSpeed;
@@ -47,11 +52,18 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	AWeapon* EquippedWeapon;
+	//UPROPERTY(ReplicatedUsing = OnRep_CombatState)
+	ECombatState CombatState = ECombatState::ECS_Unoccupied;
+	
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Aiming)
 	bool bAiming = false;
 	bool bAimButtonPressed = false;
 	UFUNCTION()
 	void OnRep_Aiming();
-		
+	
+	FTimerHandle FireTimer;
+	bool bFireButtonPressed;
+	bool bCanFire = true;
+	bool CanFire();
 };

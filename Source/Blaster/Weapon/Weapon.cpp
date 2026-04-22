@@ -150,5 +150,8 @@ void AWeapon::SetWeaponState(EWeaponState State)
 	//OnWeaponStateSet();
 }
 
-
+bool AWeapon::IsEmpty()
+{
+	return Ammo <= 0;
+}
 #pragma endregion 

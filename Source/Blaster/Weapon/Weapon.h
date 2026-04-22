@@ -36,6 +36,9 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
+	UPROPERTY(EditAnywhere)
+	EFireType FireType;
+	
 	void ShowPickupWidget(bool bShowWidget) const;
 	
 protected:
@@ -57,6 +60,9 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")
 	class UWidgetComponent* PickupWidget; //拾取提示UI
 	
+	UPROPERTY(EditAnywhere)
+	int32 Ammo;
+	
 	UPROPERTY(ReplicatedUsing = OnRep_WeaponState, VisibleAnywhere, Category = "Weapon Properties")
 	EWeaponState WeaponState;
 	UFUNCTION()
@@ -66,6 +72,10 @@ private:
 public:
 	void SetWeaponState(EWeaponState State);
 	
+	bool IsEmpty();
+	
+	FORCEINLINE USphereComponent* GetAreaSphere() const { return AreaSphere; }
+	FORCEINLINE USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 	//FORCEINLINE EWeaponType GetWeaponType() const { return WeaponType; }
 
 };
