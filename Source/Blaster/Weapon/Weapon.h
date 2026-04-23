@@ -38,11 +38,23 @@ public:
 	
 	UPROPERTY(EditAnywhere)
 	EFireType FireType;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	bool bAutomatic = true;  //是否全自动开枪
+	UPROPERTY(EditAnywhere, Category = Combat)
+	float FireDelay = .15f;
+	virtual void Fire(const FVector& HitTarget);
 	
 	void ShowPickupWidget(bool bShowWidget) const;
 	
 protected:
 	virtual void BeginPlay() override;
+	UPROPERTY(Replicated, EditAnywhere)
+	bool bUseServerSideRewind = false;
+	
+	UPROPERTY(EditAnywhere)
+	float Damage = 20.f;
+	UPROPERTY(EditAnywhere)
+	float HeadShotDamage = 40.f;
 	
 	virtual void OnWeaponStateSet();
 	virtual void OnEquipped();
@@ -55,6 +67,8 @@ protected:
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")
 	USkeletalMeshComponent* WeaponMesh; //武器贴图
+	UPROPERTY(EditAnywhere, Category = "Weapon Properties")
+	class UAnimationAsset* FireAnimation; //开火动画
 	UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")
 	class USphereComponent* AreaSphere; //拾取范围
 	UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")

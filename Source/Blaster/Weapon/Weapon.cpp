@@ -63,6 +63,7 @@ void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 	
 	DOREPLIFETIME(AWeapon, WeaponState);
 }
+#pragma region Replication
 void AWeapon::OnRep_WeaponState()
 {
 	OnWeaponStateSet();
@@ -110,6 +111,20 @@ void AWeapon::OnEquipped()
 	}*/
 }
 
+#pragma endregion
+
+#pragma region Fire
+void AWeapon::Fire(const FVector& HitTarget)
+{
+	if (FireAnimation)
+	{
+		WeaponMesh->PlayAnimation(FireAnimation, false);
+	}
+}
+
+#pragma endregion
+
+
 void AWeapon::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	ABlasterCharacter* BlasterCharacter = Cast<ABlasterCharacter>(OtherActor);
@@ -147,7 +162,7 @@ void AWeapon::ShowPickupWidget(bool bShowWidget) const
 void AWeapon::SetWeaponState(EWeaponState State)
 {
 	WeaponState = State;
-	//OnWeaponStateSet();
+	OnWeaponStateSet();
 }
 
 bool AWeapon::IsEmpty()

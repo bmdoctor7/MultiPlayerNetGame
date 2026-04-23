@@ -53,9 +53,11 @@ void ABlasterCharacter::BeginPlay()
 	Super::BeginPlay();
 	
 }
-
-
-
+void ABlasterCharacter::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (Combat) Combat->Character = this;
+}
 void ABlasterCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -74,13 +76,7 @@ void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	//DOREPLIFETIME(ABlasterCharacter, bDisableGameplay);
 }
 
-void ABlasterCharacter::PostInitializeComponents()
-{
-	Super::PostInitializeComponents();
-	
-	if (Combat) Combat->Character = this;
 
-}
 #pragma endregion
 
 
@@ -307,6 +303,22 @@ void ABlasterCharacter::TurnInPlace(float DeltaTime)
 }
 #pragma endregion
 
+#pragma region Montage
+void ABlasterCharacter::PlayFireMontage(bool bAiming)
+{
+	if (Combat == nullptr || Combat->EquippedWeapon == nullptr) return;
+
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (AnimInstance && FireWeaponMontage)
+	{
+		AnimInstance->Montage_Play(FireWeaponMontage);
+		FName SectionName;
+		SectionName = bAiming ? FName("RifleAim") : FName("RifleHip");
+		AnimInstance->Montage_JumpToSection(SectionName);
+	}
+}
+
+#pragma	endregion
 
 #pragma region Weapon
 void ABlasterCharacter::OnRep_OverlappingWeapon(AWeapon* LastWeapon) const

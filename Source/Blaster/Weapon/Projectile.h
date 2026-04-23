@@ -13,15 +13,18 @@ class BLASTER_API AProjectile : public AActor
 public:	
 	AProjectile();
 	virtual void Tick(float DeltaTime) override;
+	bool bUseServerSideRewind = false;
 	
 	UPROPERTY(EditAnywhere)
 	float InitialSpeed = 15000;
 	// Only set this for Grenades and Rockets
 	UPROPERTY(EditAnywhere)
 	float Damage = 20.f;
-	// Doesn't matter for Grenades and Rockets
 	UPROPERTY(EditAnywhere)
 	float HeadShotDamage = 40.f;
+
+	FVector_NetQuantize TraceStart;
+	FVector_NetQuantize100 InitialVelocity;
 
 protected:
 	virtual void BeginPlay() override;

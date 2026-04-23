@@ -18,11 +18,11 @@ public:
 	ABlasterCharacter();
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
-
-	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
+	
+						/*  Montage  */
+	void PlayFireMontage(bool bAiming);
 	
 
 protected:
@@ -62,6 +62,8 @@ protected:
 private:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	class UWidgetComponent* OverheadWidget; //显示角色的NetRole
+	UPROPERTY(EditAnywhere)
+	float CameraThreshold = 200.f;
 	
 				/*  Weapon  */
 	UPROPERTY(ReplicatedUsing = OnRep_OverlappingWeapon)
@@ -97,6 +99,21 @@ private:
 	//原地转身
 	ETurningInPlace TurningInPlace;
 	void TurnInPlace(float DeltaTime);
+	
+						/*  Anim Montage  */
+	UPROPERTY(EditAnywhere, Category = Combat)
+	class UAnimMontage* FireWeaponMontage;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	UAnimMontage* ReloadMontage;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	UAnimMontage* HitReactMontage;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	UAnimMontage* ElimMontage;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	UAnimMontage* ThrowGrenadeMontage;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	UAnimMontage* SwapMontage;
+	
 	
 public:
 	void SetOverlappingWeapon(AWeapon* Weapon); //设置拾取武器UI
