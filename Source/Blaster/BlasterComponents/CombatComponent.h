@@ -29,24 +29,29 @@ protected:
 	UFUNCTION()
 	void OnRep_EquippedWeapon();
 	
-					/*  RPC  */
+			/*  Aim  */
 	void SetAiming(bool bIsAiming);
 	UFUNCTION(Server, Reliable)
 	void ServerSetAiming(bool bIsAiming); //服务器执行（客户端瞄准要让服务器知道再通过Rep_Notify同步给其他客户端）
-	//fire
+	
+			/*  fire  */
 	void TraceUnderCrosshairs(FHitResult& TraceHitResult); //射线检测被子弹打到的地方
+	void FireButtonPressed(bool bPressed);
+	void Fire();
+	void FireProjectileWeapon();
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerFire(const FVector_NetQuantize& TraceHitTarget, float FireDelay);
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastFire(const FVector_NetQuantize& TraceHitTarget); //服务器调用（在服务端和客户端都生效）
 	void LocalFire(const FVector_NetQuantize& TraceHitTarget);
 	
+	
+	
 	void AttachActorToRightHand(AActor* ActorToAttach);
 	//void AttachActorToLeftHand(AActor* ActorToAttach);
 	void AttachFlagToLeftHand(AWeapon* Flag);
 	
-	void Fire();
-	void FireButtonPressed(bool bPressed);
+	
 
 	
 private:	
@@ -55,6 +60,11 @@ private:
 	UPROPERTY(EditAnywhere)
 	float AimWalkSpeed;
 	
+						/*  准星设置  */
+	float CrosshairVelocityFactor;
+	float CrosshairInAirFactor;
+	float CrosshairAimFactor;
+	float CrosshairShootingFactor;
 	UPROPERTY()
 	class ABlasterCharacter* Character;
 

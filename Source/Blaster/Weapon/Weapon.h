@@ -73,6 +73,8 @@ private:
 	class USphereComponent* AreaSphere; //拾取范围
 	UPROPERTY(VisibleAnywhere, Category = "Weapon Properties")
 	class UWidgetComponent* PickupWidget; //拾取提示UI
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<class ACasing> CasingClass; //弹壳
 	
 	UPROPERTY(EditAnywhere)
 	int32 Ammo;

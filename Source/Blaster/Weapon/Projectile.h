@@ -12,12 +12,13 @@ class BLASTER_API AProjectile : public AActor
 	
 public:	
 	AProjectile();
+	virtual void Destroyed() override;
 	virtual void Tick(float DeltaTime) override;
 	bool bUseServerSideRewind = false;
 	
 	UPROPERTY(EditAnywhere)
 	float InitialSpeed = 15000;
-	// Only set this for Grenades and Rockets
+	// Only set follow for Grenades and Rockets
 	UPROPERTY(EditAnywhere)
 	float Damage = 20.f;
 	UPROPERTY(EditAnywhere)
@@ -29,9 +30,15 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	UFUNCTION()
+	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	
 	UPROPERTY(EditAnywhere)
 	class UBoxComponent* CollisionBox;
-    	
+	UPROPERTY(VisibleAnywhere)
+	class UProjectileMovementComponent* ProjectileMovementComponent; //UE自带子弹组件，可自动处理多人同步
+
+	
 	/*UPROPERTY(VisibleAnywhere)
 	UStaticMeshComponent* ProjectileMesh;*/
 	UPROPERTY(EditAnywhere)
@@ -40,9 +47,9 @@ protected:
 	float DamageOuterRadius = 500.f;
 	
 	UPROPERTY(EditAnywhere)
-	class UParticleSystem* ImpactParticles;
+	class UParticleSystem* ImpactParticles;  //击中特效
 	UPROPERTY(EditAnywhere)
-	class USoundCue* ImpactSound;
+	class USoundCue* ImpactSound;  //击中音效
     	
 	/*UPROPERTY(EditAnywhere)
 	class UNiagaraSystem* TrailSystem;
@@ -50,6 +57,12 @@ protected:
 	class UNiagaraComponent* TrailSystemComponent;*/
 	
 private:	
-	
-	
+	UPROPERTY(EditAnywhere)
+	UParticleSystem* Tracer; //子弹轨迹特效
+	UPROPERTY()
+	class UParticleSystemComponent* TracerComponent;
+
+	FTimerHandle DestroyTimer;
+	UPROPERTY(EditAnywhere)
+	float DestroyTime = 3.f;
 };

@@ -27,7 +27,7 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	{
 		FHitResult HitResult;
 		TraceUnderCrosshairs(HitResult);
-		HitTarget = HitResult.ImpactPoint;
+		HitTarget = HitResult.ImpactPoint; //FVector_NetQuantize&
 
 		//SetHUDCrosshairs(DeltaTime);
 		//InterpFOV(DeltaTime);
@@ -48,7 +48,18 @@ void UCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 
 void UCombatComponent::EquipWeapon(AWeapon* WeaponToEquip)
 {
+	if (Character == nullptr || WeaponToEquip == nullptr) return;
+	if (CombatState != ECombatState::ECS_Unoccupied) return;
+	
 	EquippedWeapon = WeaponToEquip;
+	
+	//temp
+	if (EquippedWeapon && Character)
+	{
+		EquippedWeapon->SetOwner(Character);
+		EquippedWeapon->SetInstigator(Character);
+	}
+	
 	EquippedWeapon->SetWeaponState(EWeaponState::EWS_Equipped);
 	AttachActorToRightHand(EquippedWeapon);
 	Character->GetCharacterMovement()->bOrientRotationToMovement = false;
@@ -60,6 +71,10 @@ void UCombatComponent::OnRep_EquippedWeapon()
 {
 	if (EquippedWeapon && Character)
 	{
+		//temp
+		EquippedWeapon->SetOwner(Character);
+		EquippedWeapon->SetInstigator(Character);
+		
 		EquippedWeapon->SetWeaponState(EWeaponState::EWS_Equipped); //改变武器状态，触发武器的OnRep函数，调用OnEquipped函数，隐藏提示UI，设置碰撞属性等
 		AttachActorToRightHand(EquippedWeapon);
 		Character->GetCharacterMovement()->bOrientRotationToMovement = false;
@@ -108,7 +123,7 @@ void UCombatComponent::ServerSetAiming_Implementation(bool bIsAiming)
 #pragma region Fire
 void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 {
-	FVector2D ViewportSize;
+	FVector2D ViewportSize = FVector2D::ZeroVector;
 	if (GEngine && GEngine->GameViewport)
 	{
 		GEngine->GameViewport->GetViewportSize(ViewportSize);
@@ -143,7 +158,7 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 			ECollisionChannel::ECC_Visibility
 		);
 		HitTarget = TraceHitResult.ImpactPoint;
-		DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false,3.f);
+		DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
 		/*if (TraceHitResult.GetActor() && TraceHitResult.GetActor()->Implements<UInteractWithCrosshairsInterface>())
 		{
 			HUDPackage.CrosshairsColor = FLinearColor::Red;
@@ -154,6 +169,18 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 		}*/
 	}
 }
+
+void UCombatComponent::FireProjectileWeapon()
+{
+	if (EquippedWeapon && Character)
+	{
+		//HitTarget = EquippedWeapon->bUseScatter ? EquippedWeapon->TraceEndWithScatter(HitTarget) : HitTarget;
+		if (!Character->HasAuthority()) LocalFire(HitTarget);
+		ServerFire(HitTarget, EquippedWeapon->FireDelay);
+	}
+}
+
+
 void UCombatComponent::FireButtonPressed(bool bPressed)
 {
 	bFireButtonPressed = bPressed;
@@ -172,18 +199,20 @@ void UCombatComponent::Fire()
 		bCanFire = false;
 		if (EquippedWeapon)
 		{
-			//CrosshairShootingFactor = .75f;
+			CrosshairShootingFactor = .75f;
 
 			switch (EquippedWeapon->FireType)
 			{
 			case EFireType::EFT_Projectile:
-				//FireProjectileWeapon();
+				FireProjectileWeapon();
 				break;
 			case EFireType::EFT_HitScan:
 				//FireHitScanWeapon();
 				break;
 			case EFireType::EFT_Shotgun:
 				//FireShotgun();
+				break;
+			case EFireType::EFT_MAX:
 				break;
 			}
 		}
