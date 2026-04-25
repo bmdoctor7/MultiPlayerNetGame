@@ -46,6 +46,18 @@ public:
 	
 	void ShowPickupWidget(bool bShowWidget) const;
 	
+					/*  十字准星UI渲染  */
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	class UTexture2D* CrosshairsCenter;
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	UTexture2D* CrosshairsLeft;
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	UTexture2D* CrosshairsRight;
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	UTexture2D* CrosshairsTop;
+	UPROPERTY(EditAnywhere, Category = Crosshairs)
+	UTexture2D* CrosshairsBottom;
+	
 protected:
 	virtual void BeginPlay() override;
 	UPROPERTY(Replicated, EditAnywhere)

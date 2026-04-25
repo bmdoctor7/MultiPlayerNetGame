@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blaster/BlasterTypes/CombatState.h"
+#include "Blaster/HUD/BlasterHUD.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Components/ActorComponent.h"
 #include "CombatComponent.generated.h"
@@ -25,6 +26,10 @@ public:
 	
 protected:
 	virtual void BeginPlay() override;
+	
+					/*  准星设置  */
+	void SetHUDCrosshairs(float DeltaTime);
+	
 					/*  Rep_Notify  */
 	UFUNCTION()
 	void OnRep_EquippedWeapon();
@@ -61,10 +66,16 @@ private:
 	float AimWalkSpeed;
 	
 						/*  准星设置  */
-	float CrosshairVelocityFactor;
-	float CrosshairInAirFactor;
-	float CrosshairAimFactor;
-	float CrosshairShootingFactor;
+	UPROPERTY()
+	class ABlasterPlayerController* Controller;
+	UPROPERTY()
+	class ABlasterHUD* HUD;
+	FHUDPackage HUDPackage;
+	float CrosshairVelocityFactor; //移动时的准星扩散
+	float CrosshairInAirFactor;  //空中时的扩散
+	float CrosshairAimFactor; //瞄准射击时的扩散
+	float CrosshairShootingFactor; //正常射击时的扩散
+	
 	UPROPERTY()
 	class ABlasterCharacter* Character;
 
