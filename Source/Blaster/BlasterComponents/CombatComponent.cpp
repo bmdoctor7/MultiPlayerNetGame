@@ -31,7 +31,7 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 		TraceUnderCrosshairs(HitResult);
 		HitTarget = HitResult.ImpactPoint; //FVector_NetQuantize&
 
-		//SetHUDCrosshairs(DeltaTime);
+		SetHUDCrosshairs(DeltaTime); //屏幕准星
 		//InterpFOV(DeltaTime);
 	}
 }

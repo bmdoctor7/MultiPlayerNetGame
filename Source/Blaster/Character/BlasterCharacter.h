@@ -123,6 +123,7 @@ public:
 	FORCEINLINE float GetAO_Pitch() const { return AO_Pitch; }
 	FORCEINLINE ETurningInPlace GetTurningInPlace() const { return TurningInPlace; }
 	
+	FVector GetHitTarget() const;
 	float CalculateSpeed() const;
 
 	bool IsWeaponEquipped();
