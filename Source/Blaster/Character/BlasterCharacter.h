@@ -6,11 +6,12 @@
 #include "InputMappingContext.h"
 #include "InputAction.h"
 #include "Blaster/BlasterTypes/TurningInPlace.h"
+#include "Blaster/Interfaces/InteractWithCrosshairsInterface.h"
 #include "GameFramework/Character.h"
 #include "BlasterCharacter.generated.h"
 
 UCLASS()
-class BLASTER_API ABlasterCharacter : public ACharacter
+class BLASTER_API ABlasterCharacter : public ACharacter,public IInteractWithCrosshairsInterface
 {
 	GENERATED_BODY()
 
@@ -21,15 +22,25 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
 	
+	virtual void OnRep_ReplicatedMovement() override;
+	
+	UPROPERTY(Replicated)
+	bool bDisableGameplay = false;
+	
 						/*  Montage  */
 	void PlayFireMontage(bool bAiming);
+	void PlayHitReactMontage();
 	
+						/*  HUD  */
+	void UpdateHUDHealth();
 
 protected:
 	virtual void BeginPlay() override;
 	
+	void RotateInPlace(float DeltaTime);
 	void AimOffset(float DeltaTime);
 	void CalculateAO_Pitch();
+	void SimProxiesTurn();
 
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
@@ -60,6 +71,15 @@ protected:
 	void FireButtonReleased();
 
 private:
+	UPROPERTY()
+	class ABlasterPlayerController* BlasterPlayerController;	
+	UPROPERTY(EditAnywhere, Category = "Player Stats")
+	float MaxHealth = 100.f;
+	UPROPERTY(ReplicatedUsing = OnRep_Health, VisibleAnywhere, Category = "Player Stats")
+	float Health = 100.f;
+	UFUNCTION()
+	void OnRep_Health(float LastHealth);
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	class UWidgetComponent* OverheadWidget; //显示角色的NetRole
 	UPROPERTY(EditAnywhere)
@@ -83,19 +103,20 @@ private:
 	class USpringArmComponent* CameraBoom;
 	UPROPERTY(VisibleAnywhere, Category = Camera)
 	class UCameraComponent* FollowCamera;
+	void HideCameraIfCharacterClose() const; //背后靠墙时隐藏角色
 	//AimOffset
 	float AO_Yaw;
 	float InterpAO_Yaw;
 	float AO_Pitch;
 	FRotator StartingAimRotation;
 	
+	//客户端转身设置
 	bool bRotateRootBone;
 	float TurnThreshold = 0.5f;
 	FRotator ProxyRotationLastFrame;
 	FRotator ProxyRotation;
 	float ProxyYaw;
 	float TimeSinceLastMovementReplication;
-	
 	//原地转身
 	ETurningInPlace TurningInPlace;
 	void TurnInPlace(float DeltaTime);
@@ -114,6 +135,8 @@ private:
 	UPROPERTY(EditAnywhere, Category = Combat)
 	UAnimMontage* SwapMontage;
 	
+						/*  HUD  */
+
 	
 public:
 	void SetOverlappingWeapon(AWeapon* Weapon); //设置拾取武器UI
@@ -124,8 +147,10 @@ public:
 	FORCEINLINE ETurningInPlace GetTurningInPlace() const { return TurningInPlace; }
 	
 	FVector GetHitTarget() const;
+	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 	float CalculateSpeed() const;
 
 	bool IsWeaponEquipped();
 	bool IsAiming();
+	FORCEINLINE bool ShouldRotateRootBone() const { return bRotateRootBone; }
 };

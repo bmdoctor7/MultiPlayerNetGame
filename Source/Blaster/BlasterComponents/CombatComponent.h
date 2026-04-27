@@ -75,6 +75,14 @@ private:
 	float CrosshairInAirFactor;  //空中时的扩散
 	float CrosshairAimFactor; //瞄准射击时的扩散
 	float CrosshairShootingFactor; //正常射击时的扩散
+	//瞄准时缩放
+	float DefaultFOV;
+	float CurrentFOV;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	float ZoomedFOV = 30.f;
+	UPROPERTY(EditAnywhere, Category = Combat)
+	float ZoomInterpSpeed = 20.f;
+	void InterpFOV(float DeltaTime);
 	
 	UPROPERTY()
 	class ABlasterCharacter* Character;
@@ -93,6 +101,11 @@ private:
 	FTimerHandle FireTimer;
 	FVector HitTarget;
 	bool bFireButtonPressed;
+	void StartFireTimer();
+	void FireTimerFinished();
 	bool bCanFire = true;
 	bool CanFire();
+	
+	UPROPERTY(EditAnywhere, Category = Combat)
+	bool bHoldingTheFlag = false;
 };

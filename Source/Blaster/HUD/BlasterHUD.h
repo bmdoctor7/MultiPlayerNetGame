@@ -11,13 +11,13 @@ struct FHUDPackage
 {
 	GENERATED_BODY()
 public:
-	class UTexture2D* CrosshairsCenter;
-	UTexture2D* CrosshairsLeft;
-	UTexture2D* CrosshairsRight;
-	UTexture2D* CrosshairsTop;
-	UTexture2D* CrosshairsBottom;
-	float CrosshairSpread;
-	FLinearColor CrosshairsColor;
+	class UTexture2D* CrosshairsCenter = nullptr;
+	UTexture2D* CrosshairsLeft = nullptr;
+	UTexture2D* CrosshairsRight = nullptr;
+	UTexture2D* CrosshairsTop = nullptr;
+	UTexture2D* CrosshairsBottom = nullptr;
+	float CrosshairSpread = 0.f;
+	FLinearColor CrosshairsColor = FLinearColor::White;
 };
 
 UCLASS()
@@ -26,6 +26,12 @@ class BLASTER_API ABlasterHUD : public AHUD
 	GENERATED_BODY()
 	
 public:
+	UPROPERTY()
+	class UCharacterOverlay* CharacterOverlay;
+	UPROPERTY(EditAnywhere, Category = "Player Stats")
+	TSubclassOf<class UUserWidget> CharacterOverlayClass;
+	void AddCharacterOverlay();
+	
 	virtual void DrawHUD() override;
 	void DrawCrosshair(UTexture2D* Texture, FVector2D ViewportCenter, FVector2D Spread, FLinearColor CrosshairColor);
 	

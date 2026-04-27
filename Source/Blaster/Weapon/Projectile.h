@@ -3,7 +3,6 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Projectile.generated.h"
-#define ECC_SkeletalMesh ECollisionChannel::ECC_GameTraceChannel1
 
 UCLASS()
 class BLASTER_API AProjectile : public AActor

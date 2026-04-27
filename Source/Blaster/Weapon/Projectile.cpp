@@ -2,6 +2,8 @@
 
 
 #include "Projectile.h"
+
+#include "Blaster/Blaster.h"
 #include "Kismet/GameplayStatics.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "Particles/ParticleSystem.h"

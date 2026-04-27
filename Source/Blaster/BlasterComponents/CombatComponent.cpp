@@ -9,6 +9,7 @@
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Blaster/Weapon/WeaponTypes.h"
+#include "Camera/CameraComponent.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -51,7 +52,11 @@ void UCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 #pragma region Crossair
 void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 {
-	if (Character == nullptr || Character->Controller == nullptr) return;
+	if (Character == nullptr || Character->Controller == nullptr)
+	{
+		GEngine->AddOnScreenDebugMessage(-1,5.f,FColor::Red,FString::Printf(TEXT("Character or Controller is nullptr")));
+		return;
+	};
 
 	Controller = Controller == nullptr ? Cast<ABlasterPlayerController>(Character->Controller) : Controller;
 	if (Controller)
@@ -59,7 +64,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 		HUD = HUD == nullptr ? Cast<ABlasterHUD>(Controller->GetHUD()) : HUD;
 		if (HUD)
 		{
-			// 有武器时角色屏幕显示武器的准星渲染
+			// 有武器时角色屏幕设置武器的准星渲染
 			if (EquippedWeapon)
 			{
 				HUDPackage.CrosshairsCenter = EquippedWeapon->CrosshairsCenter;
@@ -114,6 +119,24 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 
 			HUD->SetHUDPackage(HUDPackage);
 		}
+	}
+}
+
+void UCombatComponent::InterpFOV(float DeltaTime)
+{
+	if (EquippedWeapon == nullptr) return;
+
+	if (bAiming)
+	{
+		CurrentFOV = FMath::FInterpTo(CurrentFOV, EquippedWeapon->GetZoomedFOV(), DeltaTime, EquippedWeapon->GetZoomInterpSpeed());
+	}
+	else
+	{
+		CurrentFOV = FMath::FInterpTo(CurrentFOV, DefaultFOV, DeltaTime, ZoomInterpSpeed);
+	}
+	if (Character && Character->GetFollowCamera())
+	{
+		Character->GetFollowCamera()->SetFieldOfView(CurrentFOV);
 	}
 }
 #pragma endregion
@@ -179,8 +202,10 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 
 		if (Character)
 		{
-			float DistanceToCharacter = (Character->GetActorLocation() - Start).Size();
-			Start += CrosshairWorldDirection * (DistanceToCharacter + 100.f);
+			float DistanceToCharacter = (Character->GetActorLocation() - Start).Size(); //摄像机到角色的距离
+			Start += CrosshairWorldDirection * (DistanceToCharacter + 88.f);  //防止射线追踪到角色身后的对象
+			//DrawDebugSphere(GetWorld(), Start, 16.f, 12, FColor::Blue, false, 0.f);
+			//如果准星射线起点在角色内部，调整起点到角色外
 		}
 
 		FVector End = Start + CrosshairWorldDirection * TRACE_LENGTH;
@@ -192,28 +217,19 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 			ECollisionChannel::ECC_Visibility
 		);
 		HitTarget = TraceHitResult.ImpactPoint;
-		DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
-		/*if (TraceHitResult.GetActor() && TraceHitResult.GetActor()->Implements<UInteractWithCrosshairsInterface>())
+		//DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
+		
+		//准星射到其他人物身上时变红
+		if (TraceHitResult.GetActor() && TraceHitResult.GetActor()->Implements<UInteractWithCrosshairsInterface>())
 		{
 			HUDPackage.CrosshairsColor = FLinearColor::Red;
 		}
 		else
 		{
 			HUDPackage.CrosshairsColor = FLinearColor::White;
-		}*/
+		}
 	}
 }
-
-void UCombatComponent::FireProjectileWeapon()
-{
-	if (EquippedWeapon && Character)
-	{
-		//HitTarget = EquippedWeapon->bUseScatter ? EquippedWeapon->TraceEndWithScatter(HitTarget) : HitTarget;
-		if (!Character->HasAuthority()) LocalFire(HitTarget);
-		ServerFire(HitTarget, EquippedWeapon->FireDelay);
-	}
-}
-
 
 void UCombatComponent::FireButtonPressed(bool bPressed)
 {
@@ -221,11 +237,12 @@ void UCombatComponent::FireButtonPressed(bool bPressed)
 	if (EquippedWeapon==nullptr || Character==nullptr) return;
 	if (bFireButtonPressed)
 	{
-		//Fire();
-		Character->PlayFireMontage(bAiming);
-		EquippedWeapon->Fire(HitTarget); //客户端开火，调用武器的Fire函数，播放动画等
+		Fire();
+		/*Character->PlayFireMontage(bAiming);
+		EquippedWeapon->Fire(HitTarget); //客户端开火，调用武器的Fire函数，播放动画等*/
 	}
 }
+
 void UCombatComponent::Fire()
 {
 	if (CanFire())
@@ -250,20 +267,42 @@ void UCombatComponent::Fire()
 				break;
 			}
 		}
-		//StartFireTimer();
+		StartFireTimer();
+	}
+}
+void UCombatComponent::FireProjectileWeapon()
+{
+	if (EquippedWeapon && Character)
+	{
+		//HitTarget = EquippedWeapon->bUseScatter ? EquippedWeapon->TraceEndWithScatter(HitTarget) : HitTarget;
+		if (!Character->HasAuthority()) LocalFire(HitTarget);
+		ServerFire(HitTarget, EquippedWeapon->FireDelay);
 	}
 }
 
+
+
+void UCombatComponent::StartFireTimer()
+{
+	if (EquippedWeapon == nullptr || Character == nullptr) return;
+	Character->GetWorldTimerManager().SetTimer(
+		FireTimer,
+		this,
+		&UCombatComponent::FireTimerFinished,
+		EquippedWeapon->FireDelay
+	);
+}
+void UCombatComponent::FireTimerFinished()
+{
+	if (EquippedWeapon == nullptr) return;
+	bCanFire = true;
+	if (bFireButtonPressed && EquippedWeapon->bAutomatic)
+	{
+		Fire();
+	}
+	//ReloadEmptyWeapon();
+}
 					/*  RPC  */
-void UCombatComponent::ServerFire_Implementation(const FVector_NetQuantize& TraceHitTarget, float FireDelay)
-{
-	MulticastFire(TraceHitTarget);
-}
-void UCombatComponent::MulticastFire_Implementation(const FVector_NetQuantize& TraceHitTarget)
-{
-	if (Character && Character->IsLocallyControlled() && !Character->HasAuthority()) return;
-	LocalFire(TraceHitTarget);
-}
 void UCombatComponent::LocalFire(const FVector_NetQuantize& TraceHitTarget)
 {
 	if (EquippedWeapon == nullptr) return;
@@ -272,6 +311,15 @@ void UCombatComponent::LocalFire(const FVector_NetQuantize& TraceHitTarget)
 		Character->PlayFireMontage(bAiming);
 		EquippedWeapon->Fire(TraceHitTarget);
 	}
+}
+void UCombatComponent::ServerFire_Implementation(const FVector_NetQuantize& TraceHitTarget, float FireDelay)
+{
+	MulticastFire(TraceHitTarget);
+}
+void UCombatComponent::MulticastFire_Implementation(const FVector_NetQuantize& TraceHitTarget)
+{
+	if (Character && Character->IsLocallyControlled() && !Character->HasAuthority()) return;
+	LocalFire(TraceHitTarget);
 }
 
 bool UCombatComponent::ServerFire_Validate(const FVector_NetQuantize& TraceHitTarget, float FireDelay)
@@ -284,7 +332,7 @@ bool UCombatComponent::ServerFire_Validate(const FVector_NetQuantize& TraceHitTa
 	return true;
 }
 
-					/*  Judge */
+				/*  Judge  */
 bool UCombatComponent::CanFire()
 {
 	if (EquippedWeapon == nullptr) return false;
