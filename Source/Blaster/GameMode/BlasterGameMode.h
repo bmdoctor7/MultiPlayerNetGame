@@ -11,5 +11,6 @@ UCLASS()
 class BLASTER_API ABlasterGameMode : public AGameMode
 {
 	GENERATED_BODY()
-	
+public:
+	virtual float CalculateDamage(AController* Attacker, AController* Victim, float BaseDamage);
 };

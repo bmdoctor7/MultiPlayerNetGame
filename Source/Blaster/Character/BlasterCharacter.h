@@ -36,6 +36,9 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	void PollInit();  //初始化
+	UFUNCTION()
+	void ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, class AController* InstigatorController, AActor* DamageCauser);
 	
 	void RotateInPlace(float DeltaTime);
 	void AimOffset(float DeltaTime);
@@ -72,18 +75,32 @@ protected:
 
 private:
 	UPROPERTY()
+	class ABlasterGameMode* BlasterGameMode;
+	UPROPERTY()
 	class ABlasterPlayerController* BlasterPlayerController;	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	class UWidgetComponent* OverheadWidget; //显示角色的NetRole
+	
+	UPROPERTY(EditAnywhere)
+	float CameraThreshold = 200.f;
+	
 	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float MaxHealth = 100.f;
 	UPROPERTY(ReplicatedUsing = OnRep_Health, VisibleAnywhere, Category = "Player Stats")
 	float Health = 100.f;
 	UFUNCTION()
 	void OnRep_Health(float LastHealth);
+	UPROPERTY(EditAnywhere, Category = "Player Stats")
+	float MaxShield = 100.f;
+	UPROPERTY(ReplicatedUsing = OnRep_Shield, EditAnywhere, Category = "Player Stats")
+	float Shield = 0.f;
+	UFUNCTION()
+	void OnRep_Shield(float LastShield);
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	class UWidgetComponent* OverheadWidget; //显示角色的NetRole
-	UPROPERTY(EditAnywhere)
-	float CameraThreshold = 200.f;
+	bool bElimmed = false;
+	FTimerHandle ElimTimer;
+	UPROPERTY(EditDefaultsOnly)
+	float ElimDelay = 3.f;
 	
 				/*  Weapon  */
 	UPROPERTY(ReplicatedUsing = OnRep_OverlappingWeapon)

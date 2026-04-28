@@ -5,7 +5,6 @@
 
 #include "Blaster/Blaster.h"
 #include "Kismet/GameplayStatics.h"
-#include "Particles/ParticleSystemComponent.h"
 #include "Particles/ParticleSystem.h"
 #include "Components/BoxComponent.h"
 #include "Sound/SoundCue.h"
@@ -28,6 +27,12 @@ AProjectile::AProjectile()
 void AProjectile::BeginPlay()
 {
 	Super::BeginPlay();
+
+	//忽略角色自身
+	if (CollisionBox)
+	{
+		CollisionBox->IgnoreActorWhenMoving(GetOwner(), true);
+	}
 	
 	if (Tracer)
 	{

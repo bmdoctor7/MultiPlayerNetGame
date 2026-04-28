@@ -3,3 +3,7 @@
 
 #include "BlasterGameMode.h"
 
+float ABlasterGameMode::CalculateDamage(AController* Attacker, AController* Victim, float BaseDamage)
+{
+	return BaseDamage;
+}
