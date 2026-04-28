@@ -27,9 +27,14 @@ public:
 	UPROPERTY(Replicated)
 	bool bDisableGameplay = false;
 	
+	void Elim(bool bPlayerLeftGame); //死亡消失
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastElim(bool bPlayerLeftGame);
+	
 						/*  Montage  */
 	void PlayFireMontage(bool bAiming);
 	void PlayHitReactMontage();
+	void PlayElimMontage();
 	
 						/*  HUD  */
 	void UpdateHUDHealth();
@@ -44,7 +49,10 @@ protected:
 	void AimOffset(float DeltaTime);
 	void CalculateAO_Pitch();
 	void SimProxiesTurn();
-
+						/*  Elim  */
+	void DropOrDestroyWeapons();
+	void DropOrDestroyWeapon(AWeapon* Weapon);
+	
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputMappingContext* BlasterMappingContext;
@@ -84,6 +92,8 @@ private:
 	UPROPERTY(EditAnywhere)
 	float CameraThreshold = 200.f;
 	
+	bool bLeftGame = false; //是否离开游戏
+	
 	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float MaxHealth = 100.f;
 	UPROPERTY(ReplicatedUsing = OnRep_Health, VisibleAnywhere, Category = "Player Stats")
@@ -97,6 +107,7 @@ private:
 	UFUNCTION()
 	void OnRep_Shield(float LastShield);
 	
+						/*  Elim  */
 	bool bElimmed = false;
 	FTimerHandle ElimTimer;
 	UPROPERTY(EditDefaultsOnly)
@@ -169,5 +180,6 @@ public:
 
 	bool IsWeaponEquipped();
 	bool IsAiming();
+	FORCEINLINE bool IsElimmed() const { return bElimmed; }
 	FORCEINLINE bool ShouldRotateRootBone() const { return bRotateRootBone; }
 };

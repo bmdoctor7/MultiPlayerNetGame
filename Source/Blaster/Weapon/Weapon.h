@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "WeaponTypes.h"
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
 
@@ -36,6 +37,9 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
+	bool bDestroyWeapon = false;
+	virtual void Dropped();
+	
 	UPROPERTY(EditAnywhere)
 	EFireType FireType;
 	UPROPERTY(EditAnywhere, Category = Combat)
@@ -63,11 +67,17 @@ public:
 	float ZoomedFOV = 30.f;
 	UPROPERTY(EditAnywhere)
 	float ZoomInterpSpeed = 20.f;
+	void EnableCustomDepth(bool bEnable);
 	
 protected:
 	virtual void BeginPlay() override;
 	UPROPERTY(Replicated, EditAnywhere)
 	bool bUseServerSideRewind = false;
+	
+	UPROPERTY()
+	class ABlasterCharacter* BlasterOwnerCharacter;
+	UPROPERTY()
+	class ABlasterPlayerController* BlasterOwnerController;
 	
 	UPROPERTY(EditAnywhere)
 	float Damage = 20.f;
@@ -95,12 +105,16 @@ private:
 	TSubclassOf<class ACasing> CasingClass; //弹壳
 	
 	UPROPERTY(EditAnywhere)
-	int32 Ammo;
+	EWeaponType WeaponType;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_WeaponState, VisibleAnywhere, Category = "Weapon Properties")
 	EWeaponState WeaponState;
 	UFUNCTION()
 	void OnRep_WeaponState();
+    	
+	UPROPERTY(EditAnywhere)
+	int32 Ammo;
+	
 	
 	
 public:
