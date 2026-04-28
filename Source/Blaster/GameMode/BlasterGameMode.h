@@ -14,6 +14,8 @@ class BLASTER_API ABlasterGameMode : public AGameMode
 public:
 	virtual float CalculateDamage(AController* Attacker, AController* Victim, float BaseDamage);
 	
-	//玩家消失
+	//玩家死亡消失
 	virtual void PlayerEliminated(class ABlasterCharacter* ElimmedCharacter, class ABlasterPlayerController* VictimController, ABlasterPlayerController* AttackerController);
+	//玩家复活
+	virtual void RequestRespawn(ACharacter* ElimmedCharacter, AController* ElimmedController);
 };

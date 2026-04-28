@@ -112,6 +112,8 @@ private:
 	FTimerHandle ElimTimer;
 	UPROPERTY(EditDefaultsOnly)
 	float ElimDelay = 3.f;
+	void ElimTimerFinished();
+
 	
 				/*  Weapon  */
 	UPROPERTY(ReplicatedUsing = OnRep_OverlappingWeapon)

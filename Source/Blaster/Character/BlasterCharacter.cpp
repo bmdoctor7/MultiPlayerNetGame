@@ -670,12 +670,25 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 	{
 		CrownComponent->DestroyComponent();
 	}
+	*/
 	GetWorldTimerManager().SetTimer(
 		ElimTimer,
 		this,
 		&ABlasterCharacter::ElimTimerFinished,
 		ElimDelay
-	);*/
+	);
+}
+void ABlasterCharacter::ElimTimerFinished()
+{
+	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
+	if (BlasterGameMode && !bLeftGame)
+	{
+		BlasterGameMode->RequestRespawn(this, Controller);
+	}
+	/*if (bLeftGame && IsLocallyControlled())
+	{
+		OnLeftGame.Broadcast();
+	}*/
 }
 
 void ABlasterCharacter::DropOrDestroyWeapons()
