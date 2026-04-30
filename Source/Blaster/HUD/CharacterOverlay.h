@@ -13,4 +13,7 @@ public:
 	class UProgressBar* HealthBar;
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* HealthText;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* ScoreAmount;
 };

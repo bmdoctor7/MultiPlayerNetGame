@@ -204,7 +204,7 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 		{
 			float DistanceToCharacter = (Character->GetActorLocation() - Start).Size(); //摄像机到角色的距离
 			Start += CrosshairWorldDirection * (DistanceToCharacter + 88.f);  //防止射线追踪到角色身后的对象
-			DrawDebugSphere(GetWorld(), Start, 16.f, 12, FColor::Blue, false, 0.f);
+			//DrawDebugSphere(GetWorld(), Start, 16.f, 12, FColor::Blue, false, 0.f);
 			//如果准星射线起点在角色内部，调整起点到角色外
 		}
 
@@ -217,7 +217,7 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 			ECollisionChannel::ECC_Visibility
 		);
 		HitTarget = TraceHitResult.ImpactPoint;
-		DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
+		//DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
 
 		//准星射到其他人物身上时变红
 		if (TraceHitResult.GetActor() && TraceHitResult.GetActor()->Implements<UInteractWithCrosshairsInterface>())

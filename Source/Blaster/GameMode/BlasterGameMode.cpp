@@ -4,6 +4,8 @@
 #include "BlasterGameMode.h"
 
 #include "Blaster/Character/BlasterCharacter.h"
+#include "Blaster/PlayerController/BlasterPlayerController.h"
+#include "Blaster/PlayerState/BlasterPlayerState.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -15,6 +17,12 @@ float ABlasterGameMode::CalculateDamage(AController* Attacker, AController* Vict
 void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacter,
 	class ABlasterPlayerController* VictimController, ABlasterPlayerController* AttackerController)
 {
+	if (AttackerController == nullptr || AttackerController->PlayerState == nullptr) return;
+	if (VictimController == nullptr || VictimController->PlayerState == nullptr) return;
+	ABlasterPlayerState* AttackerPlayerState = AttackerController ? Cast<ABlasterPlayerState>(AttackerController->PlayerState) : nullptr;
+	ABlasterPlayerState* VictimPlayerState = VictimController ? Cast<ABlasterPlayerState>(VictimController->PlayerState) : nullptr;
+	//ABlasterGameState* BlasterGameState = GetGameState<ABlasterGameState>();
+	AttackerPlayerState->AddToScore(1.f);
 	if (ElimmedCharacter)
 	{
 		ElimmedCharacter->Elim(false);
