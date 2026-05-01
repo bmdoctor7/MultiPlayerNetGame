@@ -43,8 +43,8 @@ void ABlasterPlayerController::PollInit()
 			{
 				if (bInitializeHealth) SetHUDHealth(HUDHealth, HUDMaxHealth);
 				if (bInitializeScore) SetHUDScore(HUDScore);
-				/*if (bInitializeShield) SetHUDShield(HUDShield, HUDMaxShield);
 				if (bInitializeDefeats) SetHUDDefeats(HUDDefeats);
+				/*if (bInitializeShield) SetHUDShield(HUDShield, HUDMaxShield);
 				if (bInitializeCarriedAmmo) SetHUDCarriedAmmo(HUDCarriedAmmo);
 				if (bInitializeWeaponAmmo) SetHUDWeaponAmmo(HUDWeaponAmmo);
 
@@ -97,5 +97,22 @@ void ABlasterPlayerController::SetHUDScore(float Score)
 	{
 		bInitializeScore = true;
 		HUDScore = Score;
+	}
+}
+void ABlasterPlayerController::SetHUDDefeats(int32 Defeats)
+{
+	BlasterHUD = BlasterHUD == nullptr ? Cast<ABlasterHUD>(GetHUD()) : BlasterHUD;
+	bool bHUDValid = BlasterHUD &&
+		BlasterHUD->CharacterOverlay &&
+		BlasterHUD->CharacterOverlay->DefeatsAmount;
+	if (bHUDValid)
+	{
+		FString DefeatsText = FString::Printf(TEXT("%d"), Defeats);
+		BlasterHUD->CharacterOverlay->DefeatsAmount->SetText(FText::FromString(DefeatsText));
+	}
+	else
+	{
+		bInitializeDefeats = true;
+		HUDDefeats = Defeats;
 	}
 }
