@@ -36,6 +36,7 @@ public:
 	AWeapon();
 	virtual void Tick(float DeltaTime) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void OnRep_Owner() override; //武器被捡起时立刻触发
 	
 	bool bDestroyWeapon = false;
 	virtual void Dropped();
@@ -49,6 +50,9 @@ public:
 	virtual void Fire(const FVector& HitTarget);
 	
 	void ShowPickupWidget(bool bShowWidget) const;
+	
+	void SetHUDAmmo();
+	void AddAmmo(int32 AmmoToAdd);
 	
 					/*  十字准星UI渲染  */
 	UPROPERTY(EditAnywhere, Category = Crosshairs)
@@ -113,15 +117,25 @@ private:
 	UFUNCTION()
 	void OnRep_WeaponState();
     	
+	int32 Sequence = 0;
 	UPROPERTY(EditAnywhere)
-	int32 Ammo;
-	
+	int32 Ammo;  //子弹
+	UPROPERTY(EditAnywhere)
+	int32 MagCapacity;
+	void SpendRound();  //消耗子弹
+	UFUNCTION(Client, Reliable)
+	void ClientUpdateAmmo(int32 ServerAmmo); //仅客户端执行
+	UFUNCTION(Client, Reliable)
+	void ClientAddAmmo(int32 AmmoToAdd);
+
 	
 	
 public:
 	void SetWeaponState(EWeaponState State);
 	
-	bool IsEmpty();
+	bool IsFull(); //是否满弹药
+	bool IsEmpty(); //是否空弹药
+	
 	FORCEINLINE float GetZoomedFOV() const { return ZoomedFOV; }
 	FORCEINLINE float GetZoomInterpSpeed() const { return ZoomInterpSpeed; }
 	FORCEINLINE int32 GetAmmo() const { return Ammo; }

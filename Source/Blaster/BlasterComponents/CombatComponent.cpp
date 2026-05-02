@@ -332,6 +332,17 @@ bool UCombatComponent::ServerFire_Validate(const FVector_NetQuantize& TraceHitTa
 	return true;
 }
 
+				/*  Ammo  */
+void UCombatComponent::JumpToShotgunEnd()
+{
+	// Jump to ShotgunEnd section
+	UAnimInstance* AnimInstance = Character->GetMesh()->GetAnimInstance();
+	if (AnimInstance && Character->GetReloadMontage())
+	{
+		AnimInstance->Montage_JumpToSection(FName("ShotgunEnd"));
+	}
+}
+
 				/*  Judge  */
 bool UCombatComponent::CanFire()
 {
@@ -359,7 +370,7 @@ void UCombatComponent::EquipWeapon(AWeapon* WeaponToEquip)
 	
 	EquippedWeapon->SetWeaponState(EWeaponState::EWS_Equipped);
 	AttachActorToRightHand(EquippedWeapon);
-	Character->GetCharacterMovement()->bOrientRotationToMovement = false;
+	Character->GetCharacterMovement()->bOrientRotationToMovement = false; 
 	Character->bUseControllerRotationYaw = true;
 }
 void UCombatComponent::OnRep_EquippedWeapon()
@@ -376,7 +387,7 @@ void UCombatComponent::OnRep_EquippedWeapon()
 		Character->bUseControllerRotationYaw = true;
 		//PlayEquipWeaponSound(EquippedWeapon);
 		//EquippedWeapon->EnableCustomDepth(false);
-		//EquippedWeapon->SetHUDAmmo();
+		EquippedWeapon->SetHUDAmmo();
 	}
 }
 void UCombatComponent::AttachActorToRightHand(AActor* ActorToAttach)

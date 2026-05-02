@@ -13,9 +13,16 @@ public:
 	class UProgressBar* HealthBar;
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* HealthText;
+	UPROPERTY(meta = (BindWidget))
+	UProgressBar* ShieldBar;
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* ShieldText;
 	
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* ScoreAmount;
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* DefeatsAmount;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* WeaponAmmoAmount;
 };

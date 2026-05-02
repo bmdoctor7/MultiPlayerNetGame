@@ -302,6 +302,7 @@ void ABlasterCharacter::JumpReleased(const FInputActionValue& Value)
 
 void ABlasterCharacter::EquipButtonPressed()
 {
+	if (bDisableGameplay) return;
 	if (Combat)
 	{
 		if (HasAuthority())
@@ -631,7 +632,7 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 	bLeftGame = bPlayerLeftGame;
 	if (BlasterPlayerController)
 	{
-		//BlasterPlayerController->SetHUDWeaponAmmo(0);
+		BlasterPlayerController->SetHUDWeaponAmmo(0);
 	}
 	bElimmed = true;
 	PlayElimMontage();

@@ -199,8 +199,11 @@ public:
 	
 	FVector GetHitTarget() const;
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+	FORCEINLINE UCombatComponent* GetCombat() const { return Combat; }
+	
+	FORCEINLINE UAnimMontage* GetReloadMontage() const { return ReloadMontage; }
+	
 	float CalculateSpeed() const;
-
 	FORCEINLINE float GetHealth() const { return Health; }
 	FORCEINLINE void SetHealth(float Amount) { Health = Amount; }
 	FORCEINLINE float GetMaxHealth() const { return MaxHealth; }
