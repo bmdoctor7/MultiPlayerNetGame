@@ -147,9 +147,9 @@ void ABlasterCharacter::PollInit()
 		if (BlasterPlayerController)
 		{
 			//SpawDefaultWeapon();
-			//UpdateHUDAmmo();
+			UpdateHUDAmmo();
 			UpdateHUDHealth();
-			//UpdateHUDShield();
+			UpdateHUDShield();
 		}
 	}
 }
@@ -603,7 +603,7 @@ void ABlasterCharacter::OnRep_Health(float LastHealth)
 }
 void ABlasterCharacter::OnRep_Shield(float LastShield)
 {
-	//UpdateHUDShield();
+	UpdateHUDShield();
 	if (Shield < LastShield)
 	{
 		PlayHitReactMontage();
@@ -616,6 +616,24 @@ void ABlasterCharacter::UpdateHUDHealth()
 	if (BlasterPlayerController)
 	{
 		BlasterPlayerController->SetHUDHealth(Health, MaxHealth);
+	}
+}
+void ABlasterCharacter::UpdateHUDShield()
+{
+	BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
+	if (BlasterPlayerController)
+	{
+		BlasterPlayerController->SetHUDShield(Shield, MaxShield);
+	}
+}
+
+void ABlasterCharacter::UpdateHUDAmmo()
+{
+	BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
+	if (BlasterPlayerController && Combat && Combat->EquippedWeapon)
+	{
+		BlasterPlayerController->SetHUDCarriedAmmo(Combat->CarriedAmmo);
+		BlasterPlayerController->SetHUDWeaponAmmo(Combat->EquippedWeapon->GetAmmo());
 	}
 }
 #pragma endregion

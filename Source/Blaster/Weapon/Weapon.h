@@ -132,6 +132,7 @@ private:
 	
 public:
 	void SetWeaponState(EWeaponState State);
+	FORCEINLINE EWeaponType GetWeaponType() const { return WeaponType; }
 	
 	bool IsFull(); //是否满弹药
 	bool IsEmpty(); //是否空弹药
@@ -139,6 +140,7 @@ public:
 	FORCEINLINE float GetZoomedFOV() const { return ZoomedFOV; }
 	FORCEINLINE float GetZoomInterpSpeed() const { return ZoomInterpSpeed; }
 	FORCEINLINE int32 GetAmmo() const { return Ammo; }
+	FORCEINLINE int32 GetMagCapacity() const { return MagCapacity; }
 	FORCEINLINE float GetDamage() const { return Damage; }
 	FORCEINLINE float GetHeadShotDamage() const { return HeadShotDamage; }
 	

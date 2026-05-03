@@ -40,7 +40,9 @@ public:
 	
 						/*  HUD  */
 	void UpdateHUDHealth();
-
+	void UpdateHUDShield();
+	void UpdateHUDAmmo();
+	
 protected:
 	virtual void BeginPlay() override;
 	void PollInit();  //初始化

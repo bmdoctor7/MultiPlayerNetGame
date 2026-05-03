@@ -23,6 +23,8 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	void EquipWeapon(class AWeapon* WeaponToEquip);
+	void EquipPrimaryWeapon(AWeapon* WeaponToEquip);
+	void DropEquippedWeapon();
 	void JumpToShotgunEnd();
 	
 protected:
@@ -50,7 +52,7 @@ protected:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastFire(const FVector_NetQuantize& TraceHitTarget); //服务器调用（在服务端和客户端都生效）
 	void LocalFire(const FVector_NetQuantize& TraceHitTarget);
-	
+	void UpdateCarriedAmmo();
 	
 	
 	void AttachActorToRightHand(AActor* ActorToAttach);
@@ -61,10 +63,17 @@ protected:
 
 	
 private:	
+	UPROPERTY()
+	class ABlasterCharacter* Character;
 	UPROPERTY(EditAnywhere)
 	float BaseWalkSpeed;
 	UPROPERTY(EditAnywhere)
 	float AimWalkSpeed;
+	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
+	AWeapon* EquippedWeapon;
+	//UPROPERTY(ReplicatedUsing = OnRep_CombatState)
+	ECombatState CombatState = ECombatState::ECS_Unoccupied;
+	
 	
 						/*  准星设置  */
 	UPROPERTY()
@@ -83,15 +92,8 @@ private:
 	float ZoomedFOV = 30.f;
 	UPROPERTY(EditAnywhere, Category = Combat)
 	float ZoomInterpSpeed = 20.f;
-	void InterpFOV(float DeltaTime);
+	void InterpFOV(float DeltaTime); //瞄准时放大视野
 	
-	UPROPERTY()
-	class ABlasterCharacter* Character;
-
-	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
-	AWeapon* EquippedWeapon;
-	//UPROPERTY(ReplicatedUsing = OnRep_CombatState)
-	ECombatState CombatState = ECombatState::ECS_Unoccupied;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_Aiming)
 	bool bAiming = false;
@@ -99,6 +101,7 @@ private:
 	UFUNCTION()
 	void OnRep_Aiming();
 	
+						/*  开火  */
 	FTimerHandle FireTimer;
 	FVector HitTarget;
 	bool bFireButtonPressed;
@@ -106,6 +109,31 @@ private:
 	void FireTimerFinished();
 	bool bCanFire = true;
 	bool CanFire();
+						//弹药设置
+	UPROPERTY(ReplicatedUsing = OnRep_CarriedAmmo)
+	int32 CarriedAmmo;
+	UPROPERTY(EditAnywhere)
+	int32 MaxCarriedAmmo = 500;
+	UFUNCTION()
+	void OnRep_CarriedAmmo();
+	//不同种类武器初始弹药设置
+	TMap<EWeaponType, int32> CarriedAmmoMap;
+	UPROPERTY(EditAnywhere)
+	int32 StartingARAmmo = 30;
+	UPROPERTY(EditAnywhere)
+	int32 StartingRocketAmmo = 0;
+	UPROPERTY(EditAnywhere)
+	int32 StartingPistolAmmo = 0;
+	UPROPERTY(EditAnywhere)
+	int32 StartingSMGAmmo = 0;
+	UPROPERTY(EditAnywhere)
+	int32 StartingShotgunAmmo = 0;
+	UPROPERTY(EditAnywhere)
+	int32 StartingSniperAmmo = 0;
+	UPROPERTY(EditAnywhere)
+	int32 StartingGrenadeLauncherAmmo = 0;
+	void InitializeCarriedAmmo();
+
 	
 	UPROPERTY(EditAnywhere, Category = Combat)
 	bool bHoldingTheFlag = false;
