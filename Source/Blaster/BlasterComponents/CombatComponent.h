@@ -26,9 +26,11 @@ public:
 	void EquipPrimaryWeapon(AWeapon* WeaponToEquip);
 	void DropEquippedWeapon();
 	void JumpToShotgunEnd();
+	void PlayEquipWeaponSound(AWeapon* WeaponToEquip);
 	
 	bool bLocallyReloading = false;
 	void Reload(); //换弹
+	void ReloadEmptyWeapon(); //没子弹时自动换弹
 	UFUNCTION(BlueprintCallable)
 	void FinishReloading();  //ABP调用，动画结束更新弹药ui
 	

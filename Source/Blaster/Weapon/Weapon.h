@@ -42,6 +42,9 @@ public:
 	virtual void Dropped();
 	
 	UPROPERTY(EditAnywhere)
+	class USoundCue* EquipSound;
+	
+	UPROPERTY(EditAnywhere)
 	EFireType FireType;
 	UPROPERTY(EditAnywhere, Category = Combat)
 	bool bAutomatic = true;  //是否全自动开枪

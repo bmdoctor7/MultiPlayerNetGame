@@ -11,6 +11,7 @@ class BLASTER_API ABlasterPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 public:
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaTime) override;
 	virtual void OnPossess(APawn* InPawn) override;
 	
@@ -21,16 +22,51 @@ public:
 	void SetHUDWeaponAmmo(int32 Ammo);
 	void SetHUDCarriedAmmo(int32 Ammo);
 	
+	float SingleTripTime = 0.f;  //  1/2 RTT
+	void SetHUDMatchCountdown(float CountdownTime);
+	//void SetHUDAnnouncementCountdown(float CountdownTime);
+	virtual float GetServerTime(); // Synced with server world clock
+	virtual void ReceivedPlayer() override; // Sync with server clock as soon as possible
+	
 protected:
 	virtual void BeginPlay() override;
-	
+	void SetHUDTime();
 	void PollInit();//延迟初始化补偿，防止 HUD 创建时序晚于角色/控制器数据更新
 	
+	//UPROPERTY(ReplicatedUsing = OnRep_ShowTeamScores)
+	bool bShowTeamScores = false;
+	//UFUNCTION()
+	//void OnRep_ShowTeamScores();
+	
+	//Sync
+	UPROPERTY(EditAnywhere, Category = Time)
+	float TimeSyncFrequency = 5.f; //同步频率
+	float TimeSyncRunningTime = 0.f;  //距上次同步时间
+	void CheckTimeSync(float DeltaTime);
+	UFUNCTION(Server, Reliable)
+	void ServerRequestServerTime(float TimeOfClientRequest);// 客户端请求服务端时间（服务端执行）
+	UFUNCTION(Client, Reliable)
+	void ClientReportServerTime(float TimeOfClientRequest, float TimeServerReceivedClientRequest);// 服务端发送当前时间到客户端，客户端计算RTT（客户端执行）
+	float ClientServerDelta = 0.f; // difference between client and server time
+	
 private:
+	UPROPERTY()
+	class ABlasterGameMode* BlasterGameMode;
 	UPROPERTY()
 	class ABlasterHUD* BlasterHUD;
 	UPROPERTY()
 	class UCharacterOverlay* CharacterOverlay;
+	
+	float LevelStartingTime = 0.f;
+	float MatchTime = 0.f;
+	float WarmupTime = 0.f;
+	float CooldownTime = 0.f;
+	uint32 CountdownInt = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_MatchState)
+	FName MatchState;
+	UFUNCTION()
+	void OnRep_MatchState();
+	void HandleMatchHasStarted(bool bTeamsMatch = false);
 	
 	float HUDHealth;
 	float HUDMaxHealth;

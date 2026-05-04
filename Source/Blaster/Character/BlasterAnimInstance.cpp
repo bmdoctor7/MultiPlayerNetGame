@@ -86,4 +86,6 @@ void UBlasterAnimInstance::NativeUpdateAnimation(float DeltaTime)
 	{
 		bUseFABRIK = !BlasterCharacter->IsLocallyReloading();
 	}
+	bUseAimOffsets = BlasterCharacter->GetCombatState() == ECombatState::ECS_Unoccupied && !BlasterCharacter->GetDisableGameplay();
+	bTransformRightHand = BlasterCharacter->GetCombatState() == ECombatState::ECS_Unoccupied && !BlasterCharacter->GetDisableGameplay();
 }

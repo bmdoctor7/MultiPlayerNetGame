@@ -14,6 +14,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
+#include "Sound/SoundCue.h"
 
 UCombatComponent::UCombatComponent()
 {
@@ -347,7 +348,7 @@ void UCombatComponent::FireTimerFinished()
 	{
 		Fire();
 	}
-	//ReloadEmptyWeapon();
+	ReloadEmptyWeapon();
 }
 					/*  RPC  */
 void UCombatComponent::LocalFire(const FVector_NetQuantize& TraceHitTarget)
@@ -467,6 +468,13 @@ void UCombatComponent::HandleReload()
 	}
 }
 
+void UCombatComponent::ReloadEmptyWeapon()
+{
+	if (EquippedWeapon && EquippedWeapon->IsEmpty())
+	{
+		Reload();
+	}
+}
 void UCombatComponent::FinishReloading()
 {
 	if (Character == nullptr) return;
@@ -534,8 +542,8 @@ void UCombatComponent::EquipPrimaryWeapon(AWeapon* WeaponToEquip)
 	EquippedWeapon->SetOwner(Character);
 	EquippedWeapon->SetHUDAmmo();
 	UpdateCarriedAmmo();
-	//PlayEquipWeaponSound(WeaponToEquip);
-	//ReloadEmptyWeapon();
+	PlayEquipWeaponSound(WeaponToEquip);
+	ReloadEmptyWeapon();
 }
 
 void UCombatComponent::OnRep_EquippedWeapon()
@@ -578,6 +586,17 @@ void UCombatComponent::DropEquippedWeapon()
 	if (EquippedWeapon)
 	{
 		EquippedWeapon->Dropped();
+	}
+}
+void UCombatComponent::PlayEquipWeaponSound(AWeapon* WeaponToEquip)
+{
+	if (Character && WeaponToEquip && WeaponToEquip->EquipSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(
+			this,
+			WeaponToEquip->EquipSound,
+			Character->GetActorLocation()
+		);
 	}
 }
 #pragma endregion

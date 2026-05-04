@@ -225,4 +225,5 @@ public:
 	bool IsLocallyReloading(); //是否在本地换弹
 	FORCEINLINE bool IsElimmed() const { return bElimmed; }
 	FORCEINLINE bool ShouldRotateRootBone() const { return bRotateRootBone; }
+	FORCEINLINE bool GetDisableGameplay() const { return bDisableGameplay; }
 };
