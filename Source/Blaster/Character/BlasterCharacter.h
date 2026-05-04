@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "InputMappingContext.h"
 #include "InputAction.h"
+#include "Blaster/BlasterTypes/CombatState.h"
 #include "Blaster/BlasterTypes/TurningInPlace.h"
 #include "Blaster/Interfaces/InteractWithCrosshairsInterface.h"
 #include "Components/TimelineComponent.h"
@@ -29,6 +30,8 @@ public:
 	UPROPERTY(Replicated)
 	bool bDisableGameplay = false;
 	
+	bool bFinishedSwapping = false;
+	
 	void Elim(bool bPlayerLeftGame); //死亡消失
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastElim(bool bPlayerLeftGame);
@@ -37,6 +40,7 @@ public:
 	void PlayFireMontage(bool bAiming);
 	void PlayHitReactMontage();
 	void PlayElimMontage();
+	void PlayReloadMontage(); //换弹
 	
 						/*  HUD  */
 	void UpdateHUDHealth();
@@ -74,6 +78,8 @@ protected:
 	UInputAction* AimAction;
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* FireAction;
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* ReloadAction;
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue& Value);
 	void JumpPressed(const struct FInputActionValue& Value);
@@ -84,6 +90,7 @@ protected:
 	void AimButtonReleased();
 	void FireButtonPressed();
 	void FireButtonReleased();
+	void ReloadButtonPressed();
 
 private:
 	UPROPERTY()
@@ -202,7 +209,7 @@ public:
 	FVector GetHitTarget() const;
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 	FORCEINLINE UCombatComponent* GetCombat() const { return Combat; }
-	
+	ECombatState GetCombatState() const;
 	FORCEINLINE UAnimMontage* GetReloadMontage() const { return ReloadMontage; }
 	
 	float CalculateSpeed() const;
@@ -215,6 +222,7 @@ public:
 	
 	bool IsWeaponEquipped();
 	bool IsAiming();
+	bool IsLocallyReloading(); //是否在本地换弹
 	FORCEINLINE bool IsElimmed() const { return bElimmed; }
 	FORCEINLINE bool ShouldRotateRootBone() const { return bRotateRootBone; }
 };

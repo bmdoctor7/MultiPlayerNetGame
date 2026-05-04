@@ -27,6 +27,11 @@ public:
 	void DropEquippedWeapon();
 	void JumpToShotgunEnd();
 	
+	bool bLocallyReloading = false;
+	void Reload(); //换弹
+	UFUNCTION(BlueprintCallable)
+	void FinishReloading();  //ABP调用，动画结束更新弹药ui
+	
 protected:
 	virtual void BeginPlay() override;
 	
@@ -54,6 +59,11 @@ protected:
 	void LocalFire(const FVector_NetQuantize& TraceHitTarget);
 	void UpdateCarriedAmmo();
 	
+	//换弹
+	UFUNCTION(Server, Reliable)
+	void ServerReload();
+	void HandleReload();
+	int32 AmountToReload(); //换弹时要装入的弹药数
 	
 	void AttachActorToRightHand(AActor* ActorToAttach);
 	//void AttachActorToLeftHand(AActor* ActorToAttach);
@@ -71,9 +81,10 @@ private:
 	float AimWalkSpeed;
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	AWeapon* EquippedWeapon;
-	//UPROPERTY(ReplicatedUsing = OnRep_CombatState)
+	UPROPERTY(ReplicatedUsing = OnRep_CombatState)
 	ECombatState CombatState = ECombatState::ECS_Unoccupied;
-	
+	UFUNCTION()
+	void OnRep_CombatState();
 	
 						/*  准星设置  */
 	UPROPERTY()
@@ -133,7 +144,7 @@ private:
 	UPROPERTY(EditAnywhere)
 	int32 StartingGrenadeLauncherAmmo = 0;
 	void InitializeCarriedAmmo();
-
+	void UpdateAmmoValues();  //换弹结束更新弹药
 	
 	UPROPERTY(EditAnywhere, Category = Combat)
 	bool bHoldingTheFlag = false;
