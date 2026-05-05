@@ -32,6 +32,12 @@ public:
 	TSubclassOf<class UUserWidget> CharacterOverlayClass;
 	void AddCharacterOverlay();
 	
+	UPROPERTY(EditAnywhere, Category = "Announcements")
+	TSubclassOf<UUserWidget> AnnouncementClass;
+	UPROPERTY()
+	class UAnnouncements* Announcement;
+	void AddAnnouncement();
+	
 	virtual void DrawHUD() override;
 	void DrawCrosshair(UTexture2D* Texture, FVector2D ViewportCenter, FVector2D Spread, FLinearColor CrosshairColor);
 	

@@ -3,13 +3,14 @@
 
 #include "BlasterHUD.h"
 
+#include "Announcements.h"
 #include "CharacterOverlay.h"
 #include "Blueprint/UserWidget.h"
 
 void ABlasterHUD::BeginPlay()
 {
 	Super::BeginPlay();
-	AddCharacterOverlay();
+	//AddCharacterOverlay();
 }
 
 void ABlasterHUD::AddCharacterOverlay()
@@ -19,6 +20,15 @@ void ABlasterHUD::AddCharacterOverlay()
 	{
 		CharacterOverlay = CreateWidget<UCharacterOverlay>(PlayerController, CharacterOverlayClass);
 		CharacterOverlay->AddToViewport();
+	}
+}
+void ABlasterHUD::AddAnnouncement()
+{
+	APlayerController* PlayerController = GetOwningPlayerController();
+	if (PlayerController && AnnouncementClass)
+	{
+		Announcement = CreateWidget<UAnnouncements>(PlayerController, AnnouncementClass);
+		Announcement->AddToViewport();
 	}
 }
 

@@ -33,7 +33,10 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	float CooldownTime = 10.f; //游戏结束后显示结果的时间
 	
+	bool bTeamsMatch = false;
+	
 protected:
+	virtual void OnMatchStateSet() override;
 	
 private:
 	virtual void BeginPlay() override;

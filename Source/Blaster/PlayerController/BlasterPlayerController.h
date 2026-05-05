@@ -24,9 +24,11 @@ public:
 	
 	float SingleTripTime = 0.f;  //  1/2 RTT
 	void SetHUDMatchCountdown(float CountdownTime);
-	//void SetHUDAnnouncementCountdown(float CountdownTime);
+	void SetHUDAnnouncementCountdown(float CountdownTime);
 	virtual float GetServerTime(); // Synced with server world clock
 	virtual void ReceivedPlayer() override; // Sync with server clock as soon as possible
+	
+	void OnMatchStateSet(FName State, bool bTeamsMatch = false);
 	
 protected:
 	virtual void BeginPlay() override;
@@ -48,6 +50,12 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientReportServerTime(float TimeOfClientRequest, float TimeServerReceivedClientRequest);// 服务端发送当前时间到客户端，客户端计算RTT（客户端执行）
 	float ClientServerDelta = 0.f; // difference between client and server time
+	
+	UFUNCTION(Server, Reliable)
+	void ServerCheckMatchState();
+	UFUNCTION(Client, Reliable)
+	void ClientJoinMidgame(FName StateOfMatch, float Warmup, float Match, float Cooldown, float StartingTime);
+	
 	
 private:
 	UPROPERTY()
