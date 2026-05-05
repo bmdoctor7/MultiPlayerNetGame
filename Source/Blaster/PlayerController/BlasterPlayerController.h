@@ -29,6 +29,8 @@ public:
 	virtual void ReceivedPlayer() override; // Sync with server clock as soon as possible
 	
 	void OnMatchStateSet(FName State, bool bTeamsMatch = false);
+	void HandleMatchHasStarted(bool bTeamsMatch = false);
+	void HandleCooldown();
 	
 protected:
 	virtual void BeginPlay() override;
@@ -56,6 +58,8 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientJoinMidgame(FName StateOfMatch, float Warmup, float Match, float Cooldown, float StartingTime);
 	
+	FString GetInfoText(const TArray<class ABlasterPlayerState*>& Players);
+	FString GetTeamsInfoText(class ABlasterGameState* BlasterGameState);
 	
 private:
 	UPROPERTY()
@@ -74,7 +78,7 @@ private:
 	FName MatchState;
 	UFUNCTION()
 	void OnRep_MatchState();
-	void HandleMatchHasStarted(bool bTeamsMatch = false);
+	
 	
 	float HUDHealth;
 	float HUDMaxHealth;

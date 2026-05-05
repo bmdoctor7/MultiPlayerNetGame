@@ -28,6 +28,8 @@ public:
 	void JumpToShotgunEnd();
 	void PlayEquipWeaponSound(AWeapon* WeaponToEquip);
 	
+	void FireButtonPressed(bool bPressed);
+	
 	bool bLocallyReloading = false;
 	void Reload(); //换弹
 	void ReloadEmptyWeapon(); //没子弹时自动换弹
@@ -51,7 +53,6 @@ protected:
 	
 			/*  fire  */
 	void TraceUnderCrosshairs(FHitResult& TraceHitResult); //射线检测被子弹打到的地方
-	void FireButtonPressed(bool bPressed);
 	void Fire();
 	void FireProjectileWeapon();
 	UFUNCTION(Server, Reliable, WithValidation)

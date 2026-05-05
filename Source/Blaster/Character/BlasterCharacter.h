@@ -47,19 +47,6 @@ public:
 	void UpdateHUDShield();
 	void UpdateHUDAmmo();
 	
-protected:
-	virtual void BeginPlay() override;
-	void PollInit();  //初始化
-	UFUNCTION()
-	void ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, class AController* InstigatorController, AActor* DamageCauser);
-	
-	void RotateInPlace(float DeltaTime);
-	void AimOffset(float DeltaTime);
-	void CalculateAO_Pitch();
-	void SimProxiesTurn();
-						/*  Elim  */
-	void DropOrDestroyWeapons();
-	void DropOrDestroyWeapon(AWeapon* Weapon);
 	
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
@@ -91,6 +78,21 @@ protected:
 	void FireButtonPressed();
 	void FireButtonReleased();
 	void ReloadButtonPressed();
+	
+protected:
+	virtual void BeginPlay() override;
+	void PollInit();  //初始化
+	UFUNCTION()
+	void ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, class AController* InstigatorController, AActor* DamageCauser);
+	
+	void RotateInPlace(float DeltaTime);
+	void AimOffset(float DeltaTime);
+	void CalculateAO_Pitch();
+	void SimProxiesTurn();
+						/*  Elim  */
+	void DropOrDestroyWeapons();
+	void DropOrDestroyWeapon(AWeapon* Weapon);
+	
 
 private:
 	UPROPERTY()

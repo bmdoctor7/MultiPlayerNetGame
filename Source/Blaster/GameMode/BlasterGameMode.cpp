@@ -4,10 +4,13 @@
 #include "BlasterGameMode.h"
 
 #include "Blaster/Character/BlasterCharacter.h"
+#include "Blaster/GameState/BlasterGameState.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/PlayerState/BlasterPlayerState.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+
+
 namespace MatchState
 {
 	const FName Cooldown = FName("Cooldown");
@@ -81,16 +84,30 @@ void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacte
 	if (VictimController == nullptr || VictimController->PlayerState == nullptr) return;
 	ABlasterPlayerState* AttackerPlayerState = AttackerController ? Cast<ABlasterPlayerState>(AttackerController->PlayerState) : nullptr;
 	ABlasterPlayerState* VictimPlayerState = VictimController ? Cast<ABlasterPlayerState>(VictimController->PlayerState) : nullptr;
-	//ABlasterGameState* BlasterGameState = GetGameState<ABlasterGameState>();
-	AttackerPlayerState->AddToScore(1.f);
-	if (VictimPlayerState)
+	
+	ABlasterGameState* BlasterGameState = GetGameState<ABlasterGameState>();
+	if (AttackerPlayerState && AttackerPlayerState != VictimPlayerState && BlasterGameState)
 	{
-		VictimPlayerState->AddToDefeats(1);
+		TArray<ABlasterPlayerState*> PlayersCurrentlyInTheLead;
+		for (auto LeadPlayer : BlasterGameState->TopScoringPlayers)
+		{
+			PlayersCurrentlyInTheLead.Add(LeadPlayer);
+		}
+		
+		AttackerPlayerState->AddToScore(1.f);
+		BlasterGameState->UpdateTopScore(AttackerPlayerState);
+		
+		if (VictimPlayerState)
+		{
+			VictimPlayerState->AddToDefeats(1);
+		}
+		if (ElimmedCharacter)
+		{
+			ElimmedCharacter->Elim(false);
+		}
 	}
-	if (ElimmedCharacter)
-	{
-		ElimmedCharacter->Elim(false);
-	}
+	
+	
 	
 }
 
