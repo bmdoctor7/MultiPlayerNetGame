@@ -22,7 +22,7 @@ protected:
 	USoundCue* HitSound;
 private:
 	UPROPERTY(EditAnywhere)
-	UParticleSystem* BeamParticles;
+	UParticleSystem* BeamParticles;  //子弹轨迹
 
 	UPROPERTY(EditAnywhere)
 	UParticleSystem* MuzzleFlash;
