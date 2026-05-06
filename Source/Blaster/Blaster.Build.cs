@@ -10,7 +10,7 @@ public class Blaster : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput","UMG" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "MultiPlayerSession" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "MultiPlayerSession", "Niagara" });
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

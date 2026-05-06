@@ -16,7 +16,7 @@ AWeapon::AWeapon()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	bReplicates = true;
-	AActor::SetReplicateMovement(true);
+	AActor::SetReplicateMovement(true);  //防止碰撞掉落到不同的地方
 
 	WeaponMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WeaponMesh"));
 	SetRootComponent(WeaponMesh);

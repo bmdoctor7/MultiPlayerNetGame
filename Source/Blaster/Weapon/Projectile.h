@@ -31,15 +31,18 @@ protected:
 
 	UFUNCTION()
 	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	void ExplodeDamage();
+	void StartDestroyTimer();
+	void DestroyTimerFinished();
 	
 	UPROPERTY(EditAnywhere)
 	class UBoxComponent* CollisionBox;
 	UPROPERTY(VisibleAnywhere)
-	class UProjectileMovementComponent* ProjectileMovementComponent; //UE自带子弹组件，可自动处理多人同步
+	class UProjectileMovementComponent* ProjectileMovementComponent; //UE自带发射物组件，可自动处理多人同步
 
 	
-	/*UPROPERTY(VisibleAnywhere)
-	UStaticMeshComponent* ProjectileMesh;*/
+	UPROPERTY(VisibleAnywhere)
+	UStaticMeshComponent* ProjectileMesh;
 	UPROPERTY(EditAnywhere)
 	float DamageInnerRadius = 200.f;
 	UPROPERTY(EditAnywhere)
@@ -50,10 +53,11 @@ protected:
 	UPROPERTY(EditAnywhere)
 	class USoundCue* ImpactSound;  //击中音效
     	
-	/*UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere)
 	class UNiagaraSystem* TrailSystem;
 	UPROPERTY()
-	class UNiagaraComponent* TrailSystemComponent;*/
+	class UNiagaraComponent* TrailSystemComponent;
+	void SpawnTrailSystem();
 	
 private:	
 	UPROPERTY(EditAnywhere)
