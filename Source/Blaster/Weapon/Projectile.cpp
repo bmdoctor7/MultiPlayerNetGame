@@ -27,10 +27,10 @@ void AProjectile::BeginPlay()
 	Super::BeginPlay();
 
 	//忽略角色自身
-	if (CollisionBox)
+	/*if (CollisionBox)
 	{
 		CollisionBox->IgnoreActorWhenMoving(GetOwner(), true);
-	}
+	}*/
 	
 	if (Tracer)
 	{

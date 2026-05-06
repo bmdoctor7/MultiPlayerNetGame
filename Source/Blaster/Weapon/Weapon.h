@@ -50,6 +50,8 @@ public:
 	bool bAutomatic = true;  //是否全自动开枪
 	UPROPERTY(EditAnywhere, Category = Combat)
 	float FireDelay = .15f;
+	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
+	bool bUseScatter = false;
 	virtual void Fire(const FVector& HitTarget);
 	
 	void ShowPickupWidget(bool bShowWidget) const;

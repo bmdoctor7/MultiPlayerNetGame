@@ -327,7 +327,15 @@ void UCombatComponent::FireProjectileWeapon()
 		ServerFire(HitTarget, EquippedWeapon->FireDelay);
 	}
 }
-
+void UCombatComponent::FireHitScanWeapon()
+{
+	if (EquippedWeapon && Character)
+	{
+		//HitTarget = EquippedWeapon->bUseScatter ? EquippedWeapon->TraceEndWithScatter(HitTarget) : HitTarget;
+		if (!Character->HasAuthority()) LocalFire(HitTarget);
+		ServerFire(HitTarget, EquippedWeapon->FireDelay);
+	}
+}
 
 
 void UCombatComponent::StartFireTimer()

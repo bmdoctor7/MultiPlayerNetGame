@@ -55,6 +55,7 @@ protected:
 	void TraceUnderCrosshairs(FHitResult& TraceHitResult); //射线检测被子弹打到的地方
 	void Fire();
 	void FireProjectileWeapon();
+	void FireHitScanWeapon();
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerFire(const FVector_NetQuantize& TraceHitTarget, float FireDelay);
 	UFUNCTION(NetMulticast, Reliable)
