@@ -41,6 +41,8 @@ public:
 	bool bDestroyWeapon = false;
 	virtual void Dropped();
 	
+	FVector TraceEndWithScatter(const FVector& HitTarget);  //随机选取射线终点（射击扩散）
+	
 	UPROPERTY(EditAnywhere)
 	class USoundCue* EquipSound;
 	
@@ -93,6 +95,12 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float HeadShotDamage = 40.f;
 	
+	//霰弹枪设置
+	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
+	float DistanceToSphere = 800.f;
+	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
+	float SphereRadius = 75.f;
+	
 	virtual void OnWeaponStateSet();
 	virtual void OnEquipped();
 	virtual void OnDropped();
@@ -133,7 +141,7 @@ private:
 	UFUNCTION(Client, Reliable)
 	void ClientAddAmmo(int32 AmmoToAdd);
 
-	
+
 	
 public:
 	void SetWeaponState(EWeaponState State);
