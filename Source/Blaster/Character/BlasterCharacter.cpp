@@ -750,7 +750,7 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 		);
 	}
 	
-	/*bool bHideSniperScope = IsLocallyControlled() &&
+	bool bHideSniperScope = IsLocallyControlled() &&
 		Combat &&
 		Combat->bAiming &&
 		Combat->EquippedWeapon &&
@@ -759,6 +759,7 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 	{
 		ShowSniperScopeWidget(false);
 	}
+	/*
 	if (CrownComponent)
 	{
 		CrownComponent->DestroyComponent();

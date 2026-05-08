@@ -46,7 +46,8 @@ public:
 	void UpdateHUDHealth();
 	void UpdateHUDShield();
 	void UpdateHUDAmmo();
-	
+	UFUNCTION(BlueprintImplementableEvent)
+	void ShowSniperScopeWidget(bool bShowScope);
 	
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)

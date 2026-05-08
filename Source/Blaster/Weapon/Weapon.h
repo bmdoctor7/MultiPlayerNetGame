@@ -53,7 +53,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = Combat)
 	float FireDelay = .15f;
 	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
-	bool bUseScatter = false;
+	bool bUseScatter = false;  //射击是否有扩散
 	virtual void Fire(const FVector& HitTarget);
 	
 	void ShowPickupWidget(bool bShowWidget) const;
@@ -95,11 +95,11 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float HeadShotDamage = 40.f;
 	
-	//霰弹枪设置
+	//子弹扩散设置
 	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
 	float DistanceToSphere = 800.f;
 	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
-	float SphereRadius = 75.f;
+	float SphereRadius = 75.f; //扩散范围
 	
 	virtual void OnWeaponStateSet();
 	virtual void OnEquipped();
