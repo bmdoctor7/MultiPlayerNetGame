@@ -24,6 +24,9 @@ protected:
 private:	
 	UPROPERTY(VisibleAnywhere)
 	UStaticMeshComponent* CasingMesh;
+
+	// Whether the casing has already played its impact sound / been processed on first hit
+	bool bHasPlayedSound;
 	
 	UPROPERTY(EditAnywhere)
 	float ShellEjectionImpulse; //飞出去力度
