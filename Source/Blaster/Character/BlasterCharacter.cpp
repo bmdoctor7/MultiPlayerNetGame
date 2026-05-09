@@ -157,6 +157,11 @@ void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const 
 {
 	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
 	if (bElimmed || BlasterGameMode == nullptr) return;
+
+	// Debug log: show incoming damage info
+	FString InstigatorName = InstigatorController ? InstigatorController->GetName() : FString("None");
+	FString DamageCauserName = DamageCauser ? DamageCauser->GetName() : FString("None");
+	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s IncomingDamage=%.2f Instigator=%s DamageCauser=%s HealthBefore=%.2f"), *GetName(), Damage, *InstigatorName, *DamageCauserName, Health);
 	Damage = BlasterGameMode->CalculateDamage(InstigatorController, Controller, Damage);
 
 	float DamageToHealth = Damage;
@@ -175,6 +180,8 @@ void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const 
 	}
 
 	Health = FMath::Clamp(Health - DamageToHealth, 0.f, MaxHealth);
+
+	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s AppliedDamage=%.2f HealthAfter=%.2f"), *GetName(), DamageToHealth, Health);
 
 	UpdateHUDHealth();
 	//UpdateHUDShield();

@@ -6,6 +6,8 @@
 #include "Particles/ParticleSystem.h"
 #include "Components/BoxComponent.h"
 #include "Sound/SoundCue.h"
+#include "DrawDebugHelpers.h"
+#include "GameFramework/Pawn.h"
 
 AProjectile::AProjectile()
 {
@@ -97,19 +99,57 @@ void AProjectile::ExplodeDamage()
 		AController* FiringController = FiringPawn->GetController();
 		if (FiringController)
 		{
+			const float ClampedInnerRadius = FMath::Clamp(DamageInnerRadius, 0.f, ExplosionRadius);
+			const float ClampedOuterRadius = FMath::Max(ExplosionRadius, 0.f);
+			const float ClampedMinimumDamage = FMath::Clamp(MinimumDamage, 0.f, Damage);
+
+			if (bDrawDebugExplosionSphere)
+			{
+				// Outer radius (orange)
+				DrawDebugSphere(GetWorld(), GetActorLocation(), ClampedOuterRadius, 36, FColor::Orange, false, DebugSphereLifeTime, 0, 6.f);
+				// Inner radius (red) - only draw if > 0
+				if (ClampedInnerRadius > KINDA_SMALL_NUMBER)
+				{
+					DrawDebugSphere(GetWorld(), GetActorLocation(), ClampedInnerRadius, 36, FColor::Red, false, DebugSphereLifeTime, 0, 4.f);
+				}
+			}
+
 			UGameplayStatics::ApplyRadialDamageWithFalloff(
 				this, // World context object
 				Damage, // BaseDamage
-				10.f, // MinimumDamage
+				ClampedMinimumDamage, // MinimumDamage
 				GetActorLocation(), // Origin
-				DamageInnerRadius, // DamageInnerRadius
-				DamageOuterRadius, // DamageOuterRadius
-				1.f, // DamageFalloff
+				ClampedInnerRadius, // DamageInnerRadius
+				ClampedOuterRadius, // DamageOuterRadius
+				DamageFalloff, // DamageFalloff
 				UDamageType::StaticClass(), // DamageTypeClass
 				TArray<AActor*>(), // IgnoreActors
 				this, // DamageCauser
 				FiringController // InstigatorController
 			);
+
+			// Debug: enumerate pawns in the world and log computed damage based on distance
+			/*TArray<AActor*> AllPawns;
+			UGameplayStatics::GetAllActorsOfClass(GetWorld(), APawn::StaticClass(), AllPawns);
+			for (AActor* Actor : AllPawns)
+			{
+				if (!Actor) continue;
+				const float Dist = FVector::Dist(Actor->GetActorLocation(), GetActorLocation());
+				if (Dist > ClampedOuterRadius) continue;
+				float ExpectedDamage = 0.f;
+				if (Dist <= ClampedInnerRadius)
+				{
+					ExpectedDamage = Damage;
+				}
+				else
+				{
+					const float Range = FMath::Max(ClampedOuterRadius - ClampedInnerRadius, KINDA_SMALL_NUMBER);
+					const float Factor = (Dist - ClampedInnerRadius) / Range; // 0..1
+					const float Interp = FMath::Pow(Factor, DamageFalloff);
+					ExpectedDamage = FMath::Lerp(Damage, ClampedMinimumDamage, Interp);
+				}
+				UE_LOG(LogTemp, Log, TEXT("ExplodeDamage Debug: Actor=%s Dist=%.1f Inner=%.1f Outer=%.1f ExpectedDamage=%.2f"), *Actor->GetName(), Dist, ClampedInnerRadius, ClampedOuterRadius, ExpectedDamage);
+			}*/
 		}
 	}
 }
