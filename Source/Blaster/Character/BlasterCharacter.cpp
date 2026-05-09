@@ -577,7 +577,7 @@ void ABlasterCharacter::PlayReloadMontage()
 			SectionName = FName("Rifle");
 			break;
 		case EWeaponType::EWT_RocketLauncher:
-			SectionName = FName("RocketLauncher");
+			SectionName = FName("Rifle");
 			break;
 		case EWeaponType::EWT_Pistol:
 			SectionName = FName("Pistol");
@@ -589,10 +589,10 @@ void ABlasterCharacter::PlayReloadMontage()
 			SectionName = FName("Shotgun");
 			break;
 		case EWeaponType::EWT_SniperRifle:
-			SectionName = FName("SniperRifle");
+			SectionName = FName("Rifle");
 			break;
 		case EWeaponType::EWT_GrenadeLauncher:
-			SectionName = FName("GrenadeLauncher");
+			SectionName = FName("Rifle");
 			break;
 		default: break;
 		}
