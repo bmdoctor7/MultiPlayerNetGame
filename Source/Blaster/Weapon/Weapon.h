@@ -78,7 +78,8 @@ public:
 	float ZoomedFOV = 30.f;
 	UPROPERTY(EditAnywhere)
 	float ZoomInterpSpeed = 20.f;
-	void EnableCustomDepth(bool bEnable);
+	
+	void EnableCustomDepth(bool bEnable); //是否显示武器轮廓
 	
 protected:
 	virtual void BeginPlay() override;

@@ -28,9 +28,10 @@ AWeapon::AWeapon()
 	WeaponMesh->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Ignore); //不阻挡角色
 	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
-	//EnableCustomDepth(true);
-	//WeaponMesh->SetCustomDepthStencilValue(CUSTOM_DEPTH_BLUE);
-	//WeaponMesh->MarkRenderStateDirty();
+	//武器轮廓特效渲染
+	EnableCustomDepth(true);
+	WeaponMesh->SetCustomDepthStencilValue(CUSTOM_DEPTH_BLUE);
+	WeaponMesh->MarkRenderStateDirty();
 
 
 	AreaSphere = CreateDefaultSubobject<USphereComponent>(TEXT("AreaSphere"));

@@ -156,6 +156,7 @@ private:
 	int32 StartingGrenadeLauncherAmmo = 0;
 	void InitializeCarriedAmmo();
 	void UpdateAmmoValues();  //换弹结束更新弹药
+	void UpdateShotgunAmmoValues(); //霰弹枪特殊换弹
 	
 	UPROPERTY(EditAnywhere, Category = Combat)
 	bool bHoldingTheFlag = false;
