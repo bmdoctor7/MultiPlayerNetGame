@@ -21,6 +21,7 @@ public:
 	void SetHUDDefeats(int32 Defeats);
 	void SetHUDWeaponAmmo(int32 Ammo);
 	void SetHUDCarriedAmmo(int32 Ammo);
+	void SetHUDGrenades(int32 Grenades);
 	
 	float SingleTripTime = 0.f;  //  1/2 RTT
 	void SetHUDMatchCountdown(float CountdownTime);

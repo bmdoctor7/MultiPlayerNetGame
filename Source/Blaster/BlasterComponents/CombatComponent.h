@@ -30,11 +30,21 @@ public:
 	
 	void FireButtonPressed(bool bPressed);
 	
+	UFUNCTION(BlueprintCallable)
+	void LaunchGrenade();
+	UFUNCTION(Server, Reliable)
+	void ServerLaunchGrenade(const FVector_NetQuantize& Target);
+	
 	bool bLocallyReloading = false;
 	void Reload(); //换弹
 	void ReloadEmptyWeapon(); //没子弹时自动换弹
 	UFUNCTION(BlueprintCallable)
 	void FinishReloading();  //ABP调用，动画结束更新弹药ui
+	UFUNCTION(BlueprintCallable)
+	void ShotgunShellReload(); //ABP调用，霰弹枪换弹时特殊处理
+	UFUNCTION(BlueprintCallable)
+	void ThrowGrenadeFinished(); //ABP调用，手雷投掷动画结束后重新右手持武器
+
 	
 protected:
 	virtual void BeginPlay() override;
@@ -46,12 +56,12 @@ protected:
 	UFUNCTION()
 	void OnRep_EquippedWeapon();
 	
-			/*  Aim  */
+					/*  Aim  */
 	void SetAiming(bool bIsAiming);
 	UFUNCTION(Server, Reliable)
 	void ServerSetAiming(bool bIsAiming); //服务器执行（客户端瞄准要让服务器知道再通过Rep_Notify同步给其他客户端）
 	
-			/*  fire  */
+					/*  fire  */
 	void TraceUnderCrosshairs(FHitResult& TraceHitResult); //射线检测被子弹打到的地方
 	void Fire();
 	void FireProjectileWeapon();
@@ -70,16 +80,25 @@ protected:
 	void MulticastShotgunFire(const TArray<FVector_NetQuantize>& TraceHitTargets);
 	void UpdateCarriedAmmo();
 	
+				/* Grenade Throw */
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<class AProjectile> GrenadeClass;
+	void ThrowGrenade();
+	UFUNCTION(Server, Reliable)
+	void ServerThrowGrenade();
+	
+	
 	//换弹
 	UFUNCTION(Server, Reliable)
 	void ServerReload();
 	void HandleReload();
 	int32 AmountToReload(); //换弹时要装入的弹药数
 	
+	//FABRIK
 	void AttachActorToRightHand(AActor* ActorToAttach);
-	//void AttachActorToLeftHand(AActor* ActorToAttach);
+	void AttachActorToLeftHand(AActor* ActorToAttach); //扔手榴弹时武器拿在左手
 	void AttachFlagToLeftHand(AWeapon* Flag);
-	
+	void ShowAttachedGrenade(bool bShowGrenade);
 	
 
 	
@@ -131,6 +150,16 @@ private:
 	void FireTimerFinished();
 	bool bCanFire = true;
 	bool CanFire();
+	
+						/* Grenade */
+	UPROPERTY(ReplicatedUsing = OnRep_Grenades)
+	int32 Grenades = 4;
+	UPROPERTY(EditAnywhere)
+	int32 MaxGrenades = 4;
+	UFUNCTION()
+	void OnRep_Grenades();
+	void UpdateHUDGrenades();
+	
 						//弹药设置
 	UPROPERTY(ReplicatedUsing = OnRep_CarriedAmmo)
 	int32 CarriedAmmo;

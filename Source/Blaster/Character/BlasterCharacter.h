@@ -41,6 +41,7 @@ public:
 	void PlayHitReactMontage();
 	void PlayElimMontage();
 	void PlayReloadMontage(); //换弹
+	void PlayThrowGrenadeMontage();
 	
 						/*  HUD  */
 	void UpdateHUDHealth();
@@ -68,6 +69,8 @@ public:
 	UInputAction* FireAction;
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* ReloadAction;
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* ThrowGrenadeAction;
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue& Value);
 	void JumpPressed(const struct FInputActionValue& Value);
@@ -79,6 +82,8 @@ public:
 	void FireButtonPressed();
 	void FireButtonReleased();
 	void ReloadButtonPressed();
+	void GrenadeButtonPressed();
+	
 	
 protected:
 	virtual void BeginPlay() override;
@@ -102,6 +107,8 @@ private:
 	class ABlasterPlayerController* BlasterPlayerController;	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	class UWidgetComponent* OverheadWidget; //显示角色的NetRole
+	UPROPERTY(VisibleAnywhere)
+	UStaticMeshComponent* AttachedGrenade;
 	
 	UPROPERTY(EditAnywhere)
 	float CameraThreshold = 200.f;
@@ -214,6 +221,7 @@ public:
 	FORCEINLINE UCombatComponent* GetCombat() const { return Combat; }
 	ECombatState GetCombatState() const;
 	FORCEINLINE UAnimMontage* GetReloadMontage() const { return ReloadMontage; }
+	FORCEINLINE UStaticMeshComponent* GetAttachedGrenade() const { return AttachedGrenade; }
 	
 	float CalculateSpeed() const;
 	FORCEINLINE float GetHealth() const { return Health; }
