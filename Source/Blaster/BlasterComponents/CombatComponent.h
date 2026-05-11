@@ -45,6 +45,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ThrowGrenadeFinished(); //ABP调用，手雷投掷动画结束后重新右手持武器
 
+	void PickupAmmo(EWeaponType WeaponType, int32 AmmoAmount);
 	
 protected:
 	virtual void BeginPlay() override;
@@ -164,7 +165,7 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_CarriedAmmo)
 	int32 CarriedAmmo;
 	UPROPERTY(EditAnywhere)
-	int32 MaxCarriedAmmo = 500;
+	int32 MaxCarriedAmmo = 500; //各种弹药最大可携带数
 	UFUNCTION()
 	void OnRep_CarriedAmmo();
 	//不同种类武器初始弹药设置
