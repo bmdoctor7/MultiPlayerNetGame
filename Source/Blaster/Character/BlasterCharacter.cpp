@@ -140,7 +140,52 @@ void ABlasterCharacter::HideCameraIfCharacterClose() const
 		}*/
 	}
 }
+void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatorController, AActor* DamageCauser)
+{
+	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
+	if (bElimmed || BlasterGameMode == nullptr) return;
 
+	// Debug log: show incoming damage info
+	/*FString InstigatorName = InstigatorController ? InstigatorController->GetName() : FString("None");
+	FString DamageCauserName = DamageCauser ? DamageCauser->GetName() : FString("None");
+	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s IncomingDamage=%.2f Instigator=%s DamageCauser=%s HealthBefore=%.2f"), *GetName(), Damage, *InstigatorName, *DamageCauserName, Health);
+	Damage = BlasterGameMode->CalculateDamage(InstigatorController, Controller, Damage);*/
+
+	float DamageToHealth = Damage;
+	if (Shield > 0.f)
+	{
+		if (Shield >= Damage)
+		{
+			Shield = FMath::Clamp(Shield - Damage, 0.f, MaxShield);
+			DamageToHealth = 0.f;
+		}
+		else
+		{
+			DamageToHealth = FMath::Clamp(DamageToHealth - Shield, 0.f, Damage);
+			Shield = 0.f;
+		}
+	}
+
+	Health = FMath::Clamp(Health - DamageToHealth, 0.f, MaxHealth);
+
+	//UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s AppliedDamage=%.2f HealthAfter=%.2f"), *GetName(), DamageToHealth, Health);
+
+	UpdateHUDHealth();
+	UpdateHUDShield();
+	PlayHitReactMontage();
+
+	if (Health == 0.f)
+	{
+		if (BlasterGameMode)
+		{
+			BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
+			ABlasterPlayerController* AttackerController = Cast<ABlasterPlayerController>(InstigatorController);
+			BlasterGameMode->PlayerEliminated(this, BlasterPlayerController, AttackerController);
+		}
+	}
+}
+
+#pragma region Init
 void ABlasterCharacter::PollInit()
 {
 	/*if (BlasterPlayerState == nullptr)
@@ -163,57 +208,29 @@ void ABlasterCharacter::PollInit()
 		BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
 		if (BlasterPlayerController)
 		{
-			//SpawDefaultWeapon();
+			SpawnDefaultWeapon();
 			UpdateHUDAmmo();
 			UpdateHUDHealth();
 			UpdateHUDShield();
 		}
 	}
 }
-void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatorController, AActor* DamageCauser)
+
+void ABlasterCharacter::SpawnDefaultWeapon()
 {
 	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
-	if (bElimmed || BlasterGameMode == nullptr) return;
-
-	// Debug log: show incoming damage info
-	FString InstigatorName = InstigatorController ? InstigatorController->GetName() : FString("None");
-	FString DamageCauserName = DamageCauser ? DamageCauser->GetName() : FString("None");
-	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s IncomingDamage=%.2f Instigator=%s DamageCauser=%s HealthBefore=%.2f"), *GetName(), Damage, *InstigatorName, *DamageCauserName, Health);
-	Damage = BlasterGameMode->CalculateDamage(InstigatorController, Controller, Damage);
-
-	float DamageToHealth = Damage;
-	if (Shield > 0.f)
+	UWorld* World = GetWorld();
+	if (BlasterGameMode && World && !bElimmed && DefaultWeaponClass)
 	{
-		if (Shield >= Damage)
+		AWeapon* StartingWeapon = World->SpawnActor<AWeapon>(DefaultWeaponClass);
+		StartingWeapon->bDestroyWeapon = true;
+		if (Combat)
 		{
-			Shield = FMath::Clamp(Shield - Damage, 0.f, MaxShield);
-			DamageToHealth = 0.f;
-		}
-		else
-		{
-			DamageToHealth = FMath::Clamp(DamageToHealth - Shield, 0.f, Damage);
-			Shield = 0.f;
-		}
-	}
-
-	Health = FMath::Clamp(Health - DamageToHealth, 0.f, MaxHealth);
-
-	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s AppliedDamage=%.2f HealthAfter=%.2f"), *GetName(), DamageToHealth, Health);
-
-	UpdateHUDHealth();
-	//UpdateHUDShield();
-	PlayHitReactMontage();
-
-	if (Health == 0.f)
-	{
-		if (BlasterGameMode)
-		{
-			BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
-			ABlasterPlayerController* AttackerController = Cast<ABlasterPlayerController>(InstigatorController);
-			BlasterGameMode->PlayerEliminated(this, BlasterPlayerController, AttackerController);
+			Combat->EquipWeapon(StartingWeapon);
 		}
 	}
 }
+#pragma endregion Init
 
 #pragma region Replication
 void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -772,7 +789,7 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 	// Disable collision
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	//AttachedGrenade->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AttachedGrenade->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	// Spawn elim bot
 	if (ElimBotEffect)

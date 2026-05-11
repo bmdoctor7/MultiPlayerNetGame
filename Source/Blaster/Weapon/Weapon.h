@@ -38,7 +38,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void OnRep_Owner() override; //武器被捡起时立刻触发
 	
-	bool bDestroyWeapon = false;
+	bool bDestroyWeapon = false;  //是否销毁武器（初始武器死亡后要销毁）
 	virtual void Dropped();
 	
 	FVector TraceEndWithScatter(const FVector& HitTarget);  //随机选取射线终点（射击扩散）
@@ -160,6 +160,6 @@ public:
 	
 	FORCEINLINE USphereComponent* GetAreaSphere() const { return AreaSphere; }
 	FORCEINLINE USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
-	//FORCEINLINE EWeaponType GetWeaponType() const { return WeaponType; }
+
 
 };

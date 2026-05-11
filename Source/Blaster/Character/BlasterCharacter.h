@@ -25,7 +25,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Destroyed() override;
 	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
-	
+	void SpawnDefaultWeapon();
 	virtual void OnRep_ReplicatedMovement() override;
 	
 	UPROPERTY(Replicated)
@@ -167,6 +167,9 @@ private:
 	class AWeapon* OverlappingWeapon;
 	UFUNCTION()
 	void OnRep_OverlappingWeapon(AWeapon* LastWeapon) const; //变量被复制到客户端时，客户端调用（服务器不会调用）
+	
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AWeapon> DefaultWeaponClass;
 	
 	UFUNCTION(Server, Reliable)
 	void ServerEquipButtonPressed();
