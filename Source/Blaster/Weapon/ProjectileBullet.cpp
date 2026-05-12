@@ -3,6 +3,7 @@
 
 #include "ProjectileBullet.h"
 
+#include "Blaster/BlasterComponents/LagCompensationComponent.h"
 #include "Blaster/Character/BlasterCharacter.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "GameFramework/ProjectileMovementComponent.h"
@@ -51,7 +52,9 @@ void AProjectileBullet::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, 
 				Super::OnHit(HitComp, OtherActor, OtherComp, NormalImpulse, Hit);
 				return;
 			}
-			/*ABlasterCharacter* HitCharacter = Cast<ABlasterCharacter>(OtherActor);
+			
+			//SSR回退
+			ABlasterCharacter* HitCharacter = Cast<ABlasterCharacter>(OtherActor);
 			if (bUseServerSideRewind && OwnerCharacter->GetLagCompensation() && OwnerCharacter->IsLocallyControlled() && HitCharacter)
 			{
 				OwnerCharacter->GetLagCompensation()->ProjectileServerScoreRequest(
@@ -60,7 +63,7 @@ void AProjectileBullet::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, 
 					InitialVelocity,
 					OwnerController->GetServerTime() - OwnerController->SingleTripTime
 				);
-			}*/
+			}
 		}
 	}
 

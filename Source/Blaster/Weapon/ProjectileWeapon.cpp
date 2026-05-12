@@ -43,13 +43,13 @@ void AProjectileWeapon::Fire(const FVector& HitTarget)
 					SpawnedProjectile->Damage = Damage;
 					SpawnedProjectile->HeadShotDamage = HeadShotDamage;
 				}
-				/*else // server, not locally controlled - spawn non-replicated projectile, SSR
+				else // server, not locally controlled - spawn non-replicated projectile, SSR
 				{
 					SpawnedProjectile = World->SpawnActor<AProjectile>(ServerSideRewindProjectileClass, SocketTransform.GetLocation(), TargetRotation, SpawnParams);
 					SpawnedProjectile->bUseServerSideRewind = true;
-				}*/
+				}
 			}
-			/*else // client, using SSR
+			else // client, using SSR
 			{
 				if (InstigatorPawn->IsLocallyControlled()) // client, locally controlled - spawn non-replicated projectile, use SSR
 				{
@@ -63,7 +63,7 @@ void AProjectileWeapon::Fire(const FVector& HitTarget)
 					SpawnedProjectile = World->SpawnActor<AProjectile>(ServerSideRewindProjectileClass, SocketTransform.GetLocation(), TargetRotation, SpawnParams);
 					SpawnedProjectile->bUseServerSideRewind = false;
 				}
-			}*/
+			}
 		}
 		else // weapon not using SSR
 		{

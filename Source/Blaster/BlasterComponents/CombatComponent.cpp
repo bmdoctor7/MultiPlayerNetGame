@@ -214,7 +214,7 @@ void UCombatComponent::SetAiming(bool bIsAiming)
 	{
 		Character->ShowSniperScopeWidget(bIsAiming);
 	}
-	if (Character->IsLocallyControlled()) bAimButtonPressed = bIsAiming;
+	if (Character->IsLocallyControlled()) bAimButtonPressed = bIsAiming; //客户端预测
 }
 
 void UCombatComponent::ServerSetAiming_Implementation(bool bIsAiming)
@@ -288,8 +288,6 @@ void UCombatComponent::FireButtonPressed(bool bPressed)
 	if (bFireButtonPressed)
 	{
 		Fire();
-		/*Character->PlayFireMontage(bAiming);
-		EquippedWeapon->Fire(HitTarget); //客户端开火，调用武器的Fire函数，播放动画等*/
 	}
 }
 

@@ -134,18 +134,19 @@ private:
 	UFUNCTION()
 	void OnRep_WeaponState();
     	
-	int32 Sequence = 0;
+	int32 Sequence = 0;  //客户端还未处理的来自服务器的更正请求
 	UPROPERTY(EditAnywhere)
 	int32 Ammo;  //子弹
 	UPROPERTY(EditAnywhere)
 	int32 MagCapacity;
 	void SpendRound();  //消耗子弹
 	UFUNCTION(Client, Reliable)
-	void ClientUpdateAmmo(int32 ServerAmmo); //仅客户端执行
+	void ClientUpdateAmmo(int32 ServerAmmo); //仅客户端执行（客户端预测）
 	UFUNCTION(Client, Reliable)
 	void ClientAddAmmo(int32 AmmoToAdd);
 
-
+	UFUNCTION()
+	void OnPingTooHigh(bool bPingTooHigh); //ping过高时停止使用服务器时间戳进行射击判定
 	
 public:
 	void SetWeaponState(EWeaponState State);

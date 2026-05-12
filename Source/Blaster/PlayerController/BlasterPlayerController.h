@@ -119,7 +119,7 @@ private:
 	UPROPERTY(EditAnywhere)
 	float HighPingDuration = 5.f;
 	UPROPERTY(EditAnywhere)
-	float HighPingThreshold = 10.f;  //高ping警告阈值
+	float HighPingThreshold = 50.f;  //高ping警告阈值
 	UPROPERTY(EditAnywhere)
 	float CheckPingFrequency = 20.f;
 };

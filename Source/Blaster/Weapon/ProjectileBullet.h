@@ -14,7 +14,7 @@ public:
 	AProjectileBullet();
 
 #if WITH_EDITOR
-	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& Event) override;
+	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& Event) override; //组件同步编辑器的更改
 #endif
 protected:
 	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit) override;

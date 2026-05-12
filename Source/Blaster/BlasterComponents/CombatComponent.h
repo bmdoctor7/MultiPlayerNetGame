@@ -44,7 +44,7 @@ public:
 	void ServerLaunchGrenade(const FVector_NetQuantize& Target);
 	
 	//Reload
-	bool bLocallyReloading = false;
+	bool bLocallyReloading = false;  //客户端预测
 	void Reload(); //换弹
 	void ReloadEmptyWeapon(); //没子弹时自动换弹
 	UFUNCTION(BlueprintCallable)
@@ -85,11 +85,13 @@ protected:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastFire(const FVector_NetQuantize& TraceHitTarget); //服务器调用（在服务端和客户端都生效）
 	void LocalFire(const FVector_NetQuantize& TraceHitTarget);
+	
 	void ShotgunLocalFire(const TArray<FVector_NetQuantize>& TraceHitTargets);
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerShotgunFire(const TArray<FVector_NetQuantize>& TraceHitTargets, float FireDelay);
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastShotgunFire(const TArray<FVector_NetQuantize>& TraceHitTargets);
+	
 	void UpdateCarriedAmmo();
 	
 				/* Grenade Throw */
@@ -156,7 +158,7 @@ private:
 	bool bAiming = false;
 	bool bAimButtonPressed = false;
 	UFUNCTION()
-	void OnRep_Aiming();
+	void OnRep_Aiming(); //客户端预测
 	
 						/*  开火  */
 	FTimerHandle FireTimer;

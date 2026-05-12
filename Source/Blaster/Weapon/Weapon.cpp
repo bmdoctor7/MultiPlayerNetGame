@@ -69,6 +69,7 @@ void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(AWeapon, WeaponState);
+	DOREPLIFETIME_CONDITION(AWeapon, bUseServerSideRewind, COND_OwnerOnly);
 }
 #pragma region Replication
 void AWeapon::OnRep_WeaponState()
@@ -107,7 +108,7 @@ void AWeapon::OnEquipped()
 	}
 	EnableCustomDepth(false);
 
-	/*BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(GetOwner()) : BlasterOwnerCharacter;
+	BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(GetOwner()) : BlasterOwnerCharacter;
 	if (BlasterOwnerCharacter && bUseServerSideRewind)
 	{
 		BlasterOwnerController = BlasterOwnerController == nullptr ? Cast<ABlasterPlayerController>(BlasterOwnerCharacter->Controller) : BlasterOwnerController;
@@ -115,7 +116,7 @@ void AWeapon::OnEquipped()
 		{
 			BlasterOwnerController->HighPingDelegate.AddDynamic(this, &AWeapon::OnPingTooHigh);
 		}
-	}*/
+	}
 }
 void AWeapon::OnEquippedSecondary()
 {
@@ -136,14 +137,14 @@ void AWeapon::OnEquippedSecondary()
 		WeaponMesh->MarkRenderStateDirty();
 	}
 	BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(GetOwner()) : BlasterOwnerCharacter;
-	/*if (BlasterOwnerCharacter)
+	if (BlasterOwnerCharacter)
 	{
 		BlasterOwnerController = BlasterOwnerController == nullptr ? Cast<ABlasterPlayerController>(BlasterOwnerCharacter->Controller) : BlasterOwnerController;
 		if (BlasterOwnerController && HasAuthority() && BlasterOwnerController->HighPingDelegate.IsBound())
 		{
 			BlasterOwnerController->HighPingDelegate.RemoveDynamic(this, &AWeapon::OnPingTooHigh);
 		}
-	}*/
+	}
 }
 void AWeapon::OnDropped()
 {
@@ -162,7 +163,7 @@ void AWeapon::OnDropped()
 	WeaponMesh->MarkRenderStateDirty();
 	EnableCustomDepth(true);
 
-	/*BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(GetOwner()) : BlasterOwnerCharacter;
+	BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(GetOwner()) : BlasterOwnerCharacter;
 	if (BlasterOwnerCharacter)
 	{
 		BlasterOwnerController = BlasterOwnerController == nullptr ? Cast<ABlasterPlayerController>(BlasterOwnerCharacter->Controller) : BlasterOwnerController;
@@ -170,7 +171,7 @@ void AWeapon::OnDropped()
 		{
 			BlasterOwnerController->HighPingDelegate.RemoveDynamic(this, &AWeapon::OnPingTooHigh);
 		}
-	}*/
+	}
 }
 
 void AWeapon::OnRep_Owner()
@@ -290,7 +291,7 @@ FVector AWeapon::TraceEndWithScatter(const FVector& HitTarget)
 	if (isDrawScatter)
 	{
 		DrawDebugSphere(GetWorld(), SphereCenter, SphereRadius, 12, FColor::Red, true);
-		DrawDebugSphere(GetWorld(), EndLoc, 4.f, 12, FColor::Orange, true);
+		DrawDebugSphere(GetWorld(), EndLoc, 20.f, 12, FColor::Orange, true);
 		DrawDebugLine(
 			GetWorld(),
 			TraceStart,
@@ -368,5 +369,10 @@ bool AWeapon::IsFull()
 bool AWeapon::IsEmpty()
 {
 	return Ammo <= 0;
+}
+
+void AWeapon::OnPingTooHigh(bool bPingTooHigh)
+{
+	bUseServerSideRewind = !bPingTooHigh;
 }
 #pragma endregion 

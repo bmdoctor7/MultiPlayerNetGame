@@ -19,6 +19,7 @@ class BLASTER_API ABlasterCharacter : public ACharacter,public IInteractWithCros
 	GENERATED_BODY()
 
 public:
+	void InitHitCollisionBox();
 	ABlasterCharacter();
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -28,6 +29,8 @@ public:
 	void SpawnDefaultWeapon();
 	virtual void OnRep_ReplicatedMovement() override;
 	
+	UPROPERTY()
+	TMap<FName, class UBoxComponent*> HitCollisionBoxes;
 	UPROPERTY(Replicated)
 	bool bDisableGameplay = false;
 	
@@ -101,6 +104,45 @@ protected:
 	void DropOrDestroyWeapons();
 	void DropOrDestroyWeapon(AWeapon* Weapon); //判断是否是初始武器（需要销毁）
 	
+	/**
+	* Hit boxes used for server-side rewind
+	*/
+	UPROPERTY(EditAnywhere)
+	class UBoxComponent* head;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* pelvis;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* spine_02;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* spine_03;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* upperarm_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* upperarm_r;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* lowerarm_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* lowerarm_r;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* hand_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* hand_r;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* backpack;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* blanket;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* thigh_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* thigh_r;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* calf_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* calf_r;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* foot_l;
+	UPROPERTY(EditAnywhere)
+	UBoxComponent* foot_r;
 
 private:
 	UPROPERTY()
@@ -117,6 +159,8 @@ private:
 	class UCombatComponent* Combat;
 	UPROPERTY(VisibleAnywhere)
 	class UBuffComponent* Buff;
+	UPROPERTY(VisibleAnywhere)
+	class ULagCompensationComponent* LagCompensation;
 	
 	UPROPERTY(EditAnywhere)
 	float CameraThreshold = 200.f;
@@ -212,7 +256,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = Combat)
 	UAnimMontage* SwapMontage;
 	
-						/*  HUD  */
+
 
 	
 public:
@@ -224,10 +268,11 @@ public:
 	FORCEINLINE ETurningInPlace GetTurningInPlace() const { return TurningInPlace; }
 	
 	FVector GetHitTarget() const;
+	ECombatState GetCombatState() const;
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }
 	FORCEINLINE UCombatComponent* GetCombat() const { return Combat; }
 	FORCEINLINE UBuffComponent* GetBuff() const { return Buff; }
-	ECombatState GetCombatState() const;
+	FORCEINLINE ULagCompensationComponent* GetLagCompensation() const { return LagCompensation; }
 	FORCEINLINE UAnimMontage* GetReloadMontage() const { return ReloadMontage; }
 	FORCEINLINE UStaticMeshComponent* GetAttachedGrenade() const { return AttachedGrenade; }
 	
