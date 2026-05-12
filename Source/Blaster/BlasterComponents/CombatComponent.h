@@ -32,9 +32,9 @@ public:
 	
 	void SwapWeapons();
 	UFUNCTION(BlueprintCallable)
-	void FinishSwap();
+	void FinishSwap(); //设置角色状态
 	UFUNCTION(BlueprintCallable)
-	void FinishSwapAttachWeapons();
+	void FinishSwapAttachWeapons();  //设置武器状态
 	
 	void FireButtonPressed(bool bPressed);
 	
