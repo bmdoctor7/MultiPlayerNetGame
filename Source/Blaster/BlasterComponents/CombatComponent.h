@@ -30,6 +30,12 @@ public:
 	void JumpToShotgunEnd();
 	void PlayEquipWeaponSound(AWeapon* WeaponToEquip);
 	
+	void SwapWeapons();
+	UFUNCTION(BlueprintCallable)
+	void FinishSwap();
+	UFUNCTION(BlueprintCallable)
+	void FinishSwapAttachWeapons();
+	
 	void FireButtonPressed(bool bPressed);
 	
 	UFUNCTION(BlueprintCallable)
@@ -199,4 +205,8 @@ private:
 	
 	UPROPERTY(EditAnywhere, Category = Combat)
 	bool bHoldingTheFlag = false;
+	
+public:
+	FORCEINLINE int32 GetGrenades() const { return Grenades; }
+	bool ShouldSwapWeapons();
 };

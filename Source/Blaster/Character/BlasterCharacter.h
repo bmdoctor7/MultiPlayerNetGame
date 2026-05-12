@@ -42,7 +42,8 @@ public:
 	void PlayHitReactMontage();
 	void PlayElimMontage();
 	void PlayReloadMontage(); //换弹
-	void PlayThrowGrenadeMontage();
+	void PlayThrowGrenadeMontage();  //扔手榴弹
+	void PlaySwapMontage(); //切换武器
 	
 						/*  HUD  */
 	void UpdateHUDHealth();
