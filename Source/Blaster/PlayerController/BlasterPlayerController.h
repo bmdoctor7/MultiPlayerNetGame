@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 #include "BlasterPlayerController.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHighPingDelegate, bool, bPingTooHigh);
 
 UCLASS()
 class BLASTER_API ABlasterPlayerController : public APlayerController
@@ -28,6 +29,8 @@ public:
 	void SetHUDAnnouncementCountdown(float CountdownTime);
 	virtual float GetServerTime(); // Synced with server world clock
 	virtual void ReceivedPlayer() override; // Sync with server clock as soon as possible
+	
+	FHighPingDelegate HighPingDelegate;
 	
 	void OnMatchStateSet(FName State, bool bTeamsMatch = false);
 	void HandleMatchHasStarted(bool bTeamsMatch = false);
@@ -53,6 +56,13 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientReportServerTime(float TimeOfClientRequest, float TimeServerReceivedClientRequest);// 服务端发送当前时间到客户端，客户端计算RTT（客户端执行）
 	float ClientServerDelta = 0.f; // difference between client and server time
+	
+	//Ping
+	void HighPingWarning();
+	void StopHighPingWarning();
+	void CheckPing(float DeltaTime);
+	UFUNCTION(Server, Reliable)
+	void ServerReportPingStatus(bool bHighPing);
 	
 	UFUNCTION(Server, Reliable)
 	void ServerCheckMatchState();
@@ -103,5 +113,13 @@ private:
 	float HUDWeaponAmmo;
 	bool bInitializeWeaponAmmo = false;
 
+	//Ping
 	float HighPingRunningTime = 0.f;
+	float PingAnimationRunningTime = 0.f;
+	UPROPERTY(EditAnywhere)
+	float HighPingDuration = 5.f;
+	UPROPERTY(EditAnywhere)
+	float HighPingThreshold = 10.f;  //高ping警告阈值
+	UPROPERTY(EditAnywhere)
+	float CheckPingFrequency = 20.f;
 };

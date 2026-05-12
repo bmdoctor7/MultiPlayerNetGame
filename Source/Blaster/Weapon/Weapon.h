@@ -97,6 +97,8 @@ protected:
 	float HeadShotDamage = 40.f;
 	
 	//子弹扩散设置
+	UPROPERTY(editAnywhere)
+	bool isDrawScatter = false;
 	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
 	float DistanceToSphere = 800.f;
 	UPROPERTY(EditAnywhere, Category = "Weapon Scatter")
