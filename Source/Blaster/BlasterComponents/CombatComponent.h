@@ -22,9 +22,11 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
+						/*  Weapon  */
 	void EquipWeapon(class AWeapon* WeaponToEquip);
 	void EquipPrimaryWeapon(AWeapon* WeaponToEquip);
-	void DropEquippedWeapon();
+	void EquipSecondaryWeapon(AWeapon* WeaponToEquip);
+	void DropEquippedWeapon() const;
 	void JumpToShotgunEnd();
 	void PlayEquipWeaponSound(AWeapon* WeaponToEquip);
 	
@@ -35,6 +37,7 @@ public:
 	UFUNCTION(Server, Reliable)
 	void ServerLaunchGrenade(const FVector_NetQuantize& Target);
 	
+	//Reload
 	bool bLocallyReloading = false;
 	void Reload(); //换弹
 	void ReloadEmptyWeapon(); //没子弹时自动换弹
@@ -56,6 +59,8 @@ protected:
 					/*  Rep_Notify  */
 	UFUNCTION()
 	void OnRep_EquippedWeapon();
+	UFUNCTION()
+	void OnRep_SecondaryWeapon();
 	
 					/*  Aim  */
 	void SetAiming(bool bIsAiming);
@@ -96,9 +101,10 @@ protected:
 	int32 AmountToReload(); //换弹时要装入的弹药数
 	
 	//FABRIK
-	void AttachActorToRightHand(AActor* ActorToAttach);
-	void AttachActorToLeftHand(AActor* ActorToAttach); //扔手榴弹时武器拿在左手
-	void AttachFlagToLeftHand(AWeapon* Flag);
+	void AttachActorToRightHand(AActor* ActorToAttach) const;
+	void AttachActorToLeftHand(AActor* ActorToAttach) const; //扔手榴弹时武器拿在左手
+	void AttachActorToBackpack(AActor* ActorToAttach) const; //捡起第二把武器到背上
+	void AttachFlagToLeftHand(AWeapon* Flag) const;
 	void ShowAttachedGrenade(bool bShowGrenade);
 	
 
@@ -110,8 +116,11 @@ private:
 	float BaseWalkSpeed;
 	UPROPERTY(EditAnywhere)
 	float AimWalkSpeed;
+	
 	UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
 	AWeapon* EquippedWeapon;
+	UPROPERTY(ReplicatedUsing = OnRep_SecondaryWeapon)
+	AWeapon* SecondaryWeapon;
 	UPROPERTY(ReplicatedUsing = OnRep_CombatState)
 	ECombatState CombatState = ECombatState::ECS_Unoccupied;
 	UFUNCTION()

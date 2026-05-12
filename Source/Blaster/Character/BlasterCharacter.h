@@ -98,7 +98,7 @@ protected:
 	void SimProxiesTurn();
 						/*  Elim  */
 	void DropOrDestroyWeapons();
-	void DropOrDestroyWeapon(AWeapon* Weapon);
+	void DropOrDestroyWeapon(AWeapon* Weapon); //判断是否是初始武器（需要销毁）
 	
 
 private:

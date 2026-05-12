@@ -104,6 +104,7 @@ protected:
 	
 	virtual void OnWeaponStateSet();
 	virtual void OnEquipped();
+	virtual void OnEquippedSecondary();
 	virtual void OnDropped();
 	
 	UFUNCTION()
