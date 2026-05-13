@@ -8,7 +8,10 @@
 #include "Blaster/HUD/Announcements.h"
 #include "Blaster/HUD/BlasterHUD.h"
 #include "Blaster/HUD/CharacterOverlay.h"
+#include "Blaster/HUD/ReturnToMainMenu.h"
 #include "Blaster/PlayerState/BlasterPlayerState.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
 #include "Components/Image.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -28,6 +31,13 @@ void ABlasterPlayerController::BeginPlay()
 	Super::BeginPlay();
 
 	BlasterHUD = Cast<ABlasterHUD>(GetHUD());
+	if (IsLocalController() && ReturnToMainMenuMappingContext)
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(ReturnToMainMenuMappingContext, 0);
+		}
+	}
 	ServerCheckMatchState();
 }
 void ABlasterPlayerController::OnPossess(APawn* InPawn)
@@ -74,6 +84,44 @@ void ABlasterPlayerController::PollInit()
 		}
 	}
 }
+
+#pragma region ReturnMenu
+void ABlasterPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		if (ReturnToMainMenuAction)
+		{
+			EnhancedInputComponent->BindAction(ReturnToMainMenuAction, ETriggerEvent::Started, this, &ABlasterPlayerController::ReturnToMainMenuButtonPressed);
+		}
+	}
+}
+void ABlasterPlayerController::ReturnToMainMenuButtonPressed()
+{
+	ShowReturnToMainMenu();
+}
+void ABlasterPlayerController::ShowReturnToMainMenu()
+{
+	if (ReturnToMainMenuWidget == nullptr) return;
+	if (ReturnToMainMenu == nullptr)
+	{
+		ReturnToMainMenu = CreateWidget<UReturnToMainMenu>(this, ReturnToMainMenuWidget);
+	}
+	if (ReturnToMainMenu)
+	{
+		bReturnToMainMenuOpen = !bReturnToMainMenuOpen;
+		if (bReturnToMainMenuOpen)
+		{
+			ReturnToMainMenu->MenuSetup();
+		}
+		else
+		{
+			ReturnToMainMenu->MenuTearDown();
+		}
+	}
+}
+#pragma endregion
 
 #pragma region SetHUD
 void ABlasterPlayerController::SetHUDHealth(float Health, float MaxHealth)
@@ -218,9 +266,11 @@ void ABlasterPlayerController::SetHUDTime()
 		if (BlasterGameMode == nullptr)
 		{
 			BlasterGameMode = Cast<ABlasterGameMode>(UGameplayStatics::GetGameMode(this));
-			LevelStartingTime = BlasterGameMode->LevelStartingTime;
+			if (BlasterGameMode)
+			{
+				LevelStartingTime = BlasterGameMode->LevelStartingTime;
+			}
 		}
-		BlasterGameMode = BlasterGameMode == nullptr ? Cast<ABlasterGameMode>(UGameplayStatics::GetGameMode(this)) : BlasterGameMode;
 		if (BlasterGameMode)
 		{
 			SecondsLeft = FMath::CeilToInt(BlasterGameMode->GetCountdownTime() + LevelStartingTime);

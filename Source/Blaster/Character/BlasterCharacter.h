@@ -13,6 +13,8 @@
 #include "GameFramework/Character.h"
 #include "BlasterCharacter.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLeftGame);
+
 UCLASS()
 class BLASTER_API ABlasterCharacter : public ACharacter,public IInteractWithCrosshairsInterface
 {
@@ -55,6 +57,12 @@ public:
 	UFUNCTION(BlueprintImplementableEvent)
 	void ShowSniperScopeWidget(bool bShowScope);
 	
+						/*  Exit  */
+	FOnLeftGame OnLeftGame; //离开游戏委托（退出时触发一系列事件）
+	UFUNCTION(Server, Reliable)
+	void ServerLeaveGame();  //退出时要告知服务器（）
+
+	
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputMappingContext* BlasterMappingContext;
@@ -88,6 +96,7 @@ public:
 	void FireButtonReleased();
 	void ReloadButtonPressed();
 	void GrenadeButtonPressed();
+
 	
 	
 protected:
@@ -147,6 +156,8 @@ protected:
 private:
 	UPROPERTY()
 	class ABlasterGameMode* BlasterGameMode;
+	UPROPERTY()
+	class ABlasterPlayerState* BlasterPlayerState;
 	UPROPERTY()
 	class ABlasterPlayerController* BlasterPlayerController;	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))

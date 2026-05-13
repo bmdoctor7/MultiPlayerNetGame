@@ -9,6 +9,7 @@
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
 #include "Blaster/GameMode/BlasterGameMode.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
+#include "Blaster/PlayerState/BlasterPlayerState.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
@@ -280,10 +281,10 @@ void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const 
 #pragma region Init
 void ABlasterCharacter::PollInit()
 {
-	/*if (BlasterPlayerState == nullptr)
+	if (BlasterPlayerState == nullptr)
 	{
 		BlasterPlayerState = GetPlayerState<ABlasterPlayerState>();
-		if (BlasterPlayerState)
+		/*if (BlasterPlayerState)
 		{
 			OnPlayerStateInitialized();
 
@@ -293,8 +294,8 @@ void ABlasterCharacter::PollInit()
 			{
 				MulticastGainedTheLead();
 			}
-		}
-	}*/
+		}*/
+	}
 	if (BlasterPlayerController == nullptr)
 	{
 		BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
@@ -343,7 +344,6 @@ void ABlasterCharacter::OnRep_ReplicatedMovement()
 }
 
 #pragma endregion
-
 
 #pragma region Input Action
 void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -530,6 +530,18 @@ void ABlasterCharacter::GrenadeButtonPressed()
 	{
 		if (Combat->bHoldingTheFlag) return;
 		Combat->ThrowGrenade();
+	}
+}
+#pragma endregion
+
+#pragma region ReturnToMenu
+void ABlasterCharacter::ServerLeaveGame_Implementation()
+{
+	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
+	BlasterPlayerState = BlasterPlayerState == nullptr ? GetPlayerState<ABlasterPlayerState>() : BlasterPlayerState;
+	if (BlasterGameMode && BlasterPlayerState)
+	{
+		BlasterGameMode->PlayerLeftGame(BlasterPlayerState);
 	}
 }
 #pragma endregion
@@ -945,10 +957,10 @@ void ABlasterCharacter::ElimTimerFinished()
 	{
 		BlasterGameMode->RequestRespawn(this, Controller);
 	}
-	/*if (bLeftGame && IsLocallyControlled())
+	if (bLeftGame && IsLocallyControlled())
 	{
 		OnLeftGame.Broadcast();
-	}*/
+	}
 }
 
 void ABlasterCharacter::UpdateDissolveMaterial(float DissolveValue)

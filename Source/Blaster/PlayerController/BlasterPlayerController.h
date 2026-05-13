@@ -14,7 +14,6 @@ class BLASTER_API ABlasterPlayerController : public APlayerController
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaTime) override;
-	virtual void OnPossess(APawn* InPawn) override;
 	
 	void SetHUDHealth(float Health, float MaxHealth);
 	void SetHUDShield(float Shield, float MaxShield);
@@ -38,8 +37,13 @@ public:
 	
 protected:
 	virtual void BeginPlay() override;
+	virtual void OnPossess(APawn* InPawn) override;
 	void SetHUDTime();
 	void PollInit();//延迟初始化补偿，防止 HUD 创建时序晚于角色/控制器数据更新
+	
+	virtual void SetupInputComponent() override;
+	void ShowReturnToMainMenu();
+	void ReturnToMainMenuButtonPressed();
 	
 	//UPROPERTY(ReplicatedUsing = OnRep_ShowTeamScores)
 	bool bShowTeamScores = false;
@@ -73,6 +77,11 @@ protected:
 	FString GetTeamsInfoText(class ABlasterGameState* BlasterGameState);
 	
 private:
+	UPROPERTY(EditAnywhere, Category = Input)
+	class UInputMappingContext* ReturnToMainMenuMappingContext;
+	UPROPERTY(EditAnywhere, Category = Input)
+	class UInputAction* ReturnToMainMenuAction;
+	
 	UPROPERTY()
 	class ABlasterGameMode* BlasterGameMode;
 	UPROPERTY()
@@ -112,6 +121,13 @@ private:
 	bool bInitializeCarriedAmmo = false;
 	float HUDWeaponAmmo;
 	bool bInitializeWeaponAmmo = false;
+	
+	UPROPERTY(EditAnywhere, Category = HUD)
+	TSubclassOf<class UUserWidget> ReturnToMainMenuWidget;
+	UPROPERTY()
+	class UReturnToMainMenu* ReturnToMainMenu;
+	bool bReturnToMainMenuOpen = false;
+	
 
 	//Ping
 	float HighPingRunningTime = 0.f;

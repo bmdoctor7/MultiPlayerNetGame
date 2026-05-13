@@ -24,6 +24,8 @@ public:
 	virtual void PlayerEliminated(class ABlasterCharacter* ElimmedCharacter, class ABlasterPlayerController* VictimController, ABlasterPlayerController* AttackerController);
 	//玩家复活
 	virtual void RequestRespawn(ACharacter* ElimmedCharacter, AController* ElimmedController);
+	//退出游戏
+	void PlayerLeftGame(class ABlasterPlayerState* PlayerLeaving); //积分榜中移除退出的玩家
 	
 	float LevelStartingTime = 0.f;
 	UPROPERTY(EditDefaultsOnly)
