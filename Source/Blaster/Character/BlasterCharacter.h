@@ -6,6 +6,7 @@
 #include "InputMappingContext.h"
 #include "InputAction.h"
 #include "Blaster/BlasterTypes/CombatState.h"
+#include "Blaster/BlasterTypes/Team.h"
 #include "Blaster/BlasterTypes/TurningInPlace.h"
 #include "Blaster/Interfaces/InteractWithCrosshairsInterface.h"
 #include "Blaster/Weapon/Weapon.h"
@@ -67,6 +68,7 @@ public:
 	UFUNCTION(Server, Reliable)
 	void ServerLeaveGame();  //退出时要告知服务器（）
 
+	void SetTeamColor(ETeam Team);
 	
 					/*  EnhancedInput  */
 	UPROPERTY(EditAnywhere, Category = Input)
@@ -107,6 +109,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	void PollInit();  //初始化
+	void OnPlayerStateInitialized();
+	void SetSpawnPoint(); //设置队伍出生点
 	UFUNCTION()
 	void ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, class AController* InstigatorController, AActor* DamageCauser);
 	
@@ -282,6 +286,17 @@ private:
 	UAnimMontage* SwapMontage;
 	
 
+	//团队颜色设置
+	UPROPERTY(EditAnywhere, Category = Elim)
+	UMaterialInstance* RedDissolveMatInst;
+	UPROPERTY(EditAnywhere, Category = Elim)
+	UMaterialInstance* RedMaterial;
+	UPROPERTY(EditAnywhere, Category = Elim)
+	UMaterialInstance* BlueDissolveMatInst;
+	UPROPERTY(EditAnywhere, Category = Elim)
+	UMaterialInstance* BlueMaterial;
+	UPROPERTY(EditAnywhere, Category = Elim)
+	UMaterialInstance* OriginalMaterial;
 
 	
 public:
@@ -292,6 +307,7 @@ public:
 	FORCEINLINE float GetAO_Pitch() const { return AO_Pitch; }
 	FORCEINLINE ETurningInPlace GetTurningInPlace() const { return TurningInPlace; }
 	
+	ETeam GetTeam();
 	FVector GetHitTarget() const;
 	ECombatState GetCombatState() const;
 	FORCEINLINE UCameraComponent* GetFollowCamera() const { return FollowCamera; }

@@ -9,6 +9,7 @@ class BLASTER_API UCharacterOverlay : public UUserWidget
 {
 	GENERATED_BODY()
 public:
+	//个人状态信息
 	UPROPERTY(meta = (BindWidget))
 	class UProgressBar* HealthBar;
 	UPROPERTY(meta = (BindWidget))
@@ -18,22 +19,32 @@ public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* ShieldText;
 	
+	//个人击杀的死亡
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* ScoreAmount;
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* DefeatsAmount;
 	
+	//团队得分信息
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedTeamScore;
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueTeamScore;
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* ScoreSpacerText;
+	
+	//武器信息
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* WeaponAmmoAmount;
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* CarriedAmmoAmount;
-	
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* GrenadesText;
 	
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* MatchCountdownText;
 	
+	//高ping提示
 	UPROPERTY(meta = (BindWidget))
 	class UImage* HighPingImage;
 	UPROPERTY(meta = (BindWidgetAnim), Transient)

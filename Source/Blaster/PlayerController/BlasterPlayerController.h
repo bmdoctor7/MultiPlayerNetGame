@@ -25,6 +25,11 @@ public:
 	void SetHUDCarriedAmmo(int32 Ammo);
 	void SetHUDGrenades(int32 Grenades);
 	
+	void HideTeamScores();
+	void InitTeamScores();
+	void SetHUDRedTeamScore(int32 RedScore);
+	void SetHUDBlueTeamScore(int32 BlueScore);
+	
 	float SingleTripTime = 0.f;  //  1/2 RTT
 	void SetHUDMatchCountdown(float CountdownTime);
 	void SetHUDAnnouncementCountdown(float CountdownTime);
@@ -50,10 +55,10 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientElimAnnouncement(APlayerState* Attacker, APlayerState* Victim);
 	
-	//UPROPERTY(ReplicatedUsing = OnRep_ShowTeamScores)
+	UPROPERTY(ReplicatedUsing = OnRep_ShowTeamScores)
 	bool bShowTeamScores = false;
-	//UFUNCTION()
-	//void OnRep_ShowTeamScores();
+	UFUNCTION()
+	void OnRep_ShowTeamScores();
 	
 	//Sync
 	UPROPERTY(EditAnywhere, Category = Time)
