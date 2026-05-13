@@ -63,7 +63,7 @@ void UCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME_CONDITION(UCombatComponent, CarriedAmmo, COND_OwnerOnly);
 	DOREPLIFETIME(UCombatComponent, CombatState);
 	DOREPLIFETIME(UCombatComponent, Grenades);
-	//DOREPLIFETIME(UCombatComponent, bHoldingTheFlag);
+	DOREPLIFETIME(UCombatComponent, bHoldingTheFlag);
 }
 
 #pragma region Rep_Notify
@@ -89,10 +89,10 @@ void UCombatComponent::OnRep_CombatState()
 		}
 		break;
 	case ECombatState::ECS_SwappingWeapons:
-		/*if (Character && !Character->IsLocallyControlled())
+		if (Character && !Character->IsLocallyControlled())
 		{
 			Character->PlaySwapMontage();
-		}*/
+		}
 		break;
 	default: break;
 	}
@@ -703,9 +703,9 @@ void UCombatComponent::EquipWeapon(AWeapon* WeaponToEquip)
 		Character->Crouch();
 		bHoldingTheFlag = true;
 		WeaponToEquip->SetWeaponState(EWeaponState::EWS_Equipped);
-		AttachFlagToLeftHand(WeaponToEquip);
+		AttachFlagToHead(WeaponToEquip);
 		WeaponToEquip->SetOwner(Character);
-		//TheFlag = WeaponToEquip;
+		TheFlag = WeaponToEquip;
 	}
 	else
 	{
@@ -771,6 +771,13 @@ void UCombatComponent::OnRep_SecondaryWeapon()
 		SecondaryWeapon->SetWeaponState(EWeaponState::EWS_EquippedSecondary);
 		AttachActorToBackpack(SecondaryWeapon);
 		PlayEquipWeaponSound(EquippedWeapon);
+	}
+}
+void UCombatComponent::OnRep_HoldingTheFlag()
+{
+	if (bHoldingTheFlag && Character && Character->IsLocallyControlled())
+	{
+		Character->Crouch();
 	}
 }
 
@@ -882,13 +889,13 @@ void UCombatComponent::AttachActorToBackpack(AActor* ActorToAttach) const
 	}
 }
 
-void UCombatComponent::AttachFlagToLeftHand(AWeapon* Flag) const
+void UCombatComponent::AttachFlagToHead(AWeapon* Flag) const
 {
 	if (Character == nullptr || Character->GetMesh() == nullptr || Flag == nullptr) return;
-	const USkeletalMeshSocket* HandSocket = Character->GetMesh()->GetSocketByName(FName("FlagSocket"));
-	if (HandSocket)
+	const USkeletalMeshSocket* HeadSocket = Character->GetMesh()->GetSocketByName(FName("HeadSocket"));;
+	if (HeadSocket)
 	{
-		HandSocket->AttachActor(Flag, Character->GetMesh());
+		HeadSocket->AttachActor(Flag, Character->GetMesh());
 	}
 }
 #pragma endregion

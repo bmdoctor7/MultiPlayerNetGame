@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "WeaponTypes.h"
+#include "Blaster/BlasterTypes/Team.h"
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
 
@@ -127,6 +128,8 @@ private:
 	TSubclassOf<class ACasing> CasingClass; //弹壳
 	
 	UPROPERTY(EditAnywhere)
+	ETeam Team;
+	UPROPERTY(EditAnywhere)
 	EWeaponType WeaponType;
 	
 	UPROPERTY(ReplicatedUsing = OnRep_WeaponState, VisibleAnywhere, Category = "Weapon Properties")
@@ -144,6 +147,8 @@ private:
 	void ClientUpdateAmmo(int32 ServerAmmo); //仅客户端执行（客户端预测）
 	UFUNCTION(Client, Reliable)
 	void ClientAddAmmo(int32 AmmoToAdd);
+	
+	
 
 	UFUNCTION()
 	void OnPingTooHigh(bool bPingTooHigh); //ping过高时停止使用服务器时间戳进行射击判定
@@ -162,6 +167,7 @@ public:
 	FORCEINLINE float GetDamage() const { return Damage; }
 	FORCEINLINE float GetHeadShotDamage() const { return HeadShotDamage; }
 	
+	FORCEINLINE UWidgetComponent* GetPickupWidget() const { return PickupWidget; }
 	FORCEINLINE USphereComponent* GetAreaSphere() const { return AreaSphere; }
 	FORCEINLINE USkeletalMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 

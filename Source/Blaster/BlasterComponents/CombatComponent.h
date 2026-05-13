@@ -112,7 +112,7 @@ protected:
 	void AttachActorToRightHand(AActor* ActorToAttach) const;
 	void AttachActorToLeftHand(AActor* ActorToAttach) const; //扔手榴弹时武器拿在左手
 	void AttachActorToBackpack(AActor* ActorToAttach) const; //捡起第二把武器到背上
-	void AttachFlagToLeftHand(AWeapon* Flag) const;
+	void AttachFlagToHead(AWeapon* Flag) const;
 	void ShowAttachedGrenade(bool bShowGrenade);
 	
 
@@ -205,8 +205,13 @@ private:
 	void UpdateAmmoValues();  //换弹结束更新弹药
 	void UpdateShotgunAmmoValues(); //霰弹枪特殊换弹
 	
-	UPROPERTY(EditAnywhere, Category = Combat)
+	//夺旗模式
+	UPROPERTY(ReplicatedUsing = OnRep_HoldingTheFlag)
 	bool bHoldingTheFlag = false;
+	UFUNCTION()
+	void OnRep_HoldingTheFlag();
+	UPROPERTY()
+	AWeapon* TheFlag;
 	
 public:
 	FORCEINLINE int32 GetGrenades() const { return Grenades; }

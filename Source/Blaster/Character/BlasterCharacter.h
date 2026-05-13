@@ -331,4 +331,7 @@ public:
 	FORCEINLINE bool IsElimmed() const { return bElimmed; }
 	FORCEINLINE bool ShouldRotateRootBone() const { return bRotateRootBone; }
 	FORCEINLINE bool GetDisableGameplay() const { return bDisableGameplay; }
+	
+	FORCEINLINE bool IsHoldingTheFlag() const;
+	void SetHoldingTheFlag(bool bHolding);
 };

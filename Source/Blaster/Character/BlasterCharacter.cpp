@@ -1146,6 +1146,11 @@ bool ABlasterCharacter::IsLocallyReloading()
 	if (Combat == nullptr) return false;
 	return Combat->bLocallyReloading;
 }
+bool ABlasterCharacter::IsHoldingTheFlag() const
+{
+	if (Combat == nullptr) return false;
+	return Combat->bHoldingTheFlag;
+}
 
 FVector ABlasterCharacter::GetHitTarget() const
 {
@@ -1157,6 +1162,12 @@ float ABlasterCharacter::CalculateSpeed() const
 	FVector Velocity = GetVelocity();
 	Velocity.Z = 0.f;
 	return Velocity.Size();
+}
+
+void ABlasterCharacter::SetHoldingTheFlag(bool bHolding)
+{
+	if (Combat == nullptr) return;
+	Combat->bHoldingTheFlag = bHolding;
 }
 
 ETeam ABlasterCharacter::GetTeam()
