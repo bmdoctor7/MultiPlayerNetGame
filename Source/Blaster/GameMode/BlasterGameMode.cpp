@@ -118,6 +118,8 @@ void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacte
 			}
 		}
 	}
+	
+	//击杀者得分，死亡者计数并重生
 	if (VictimPlayerState)
 	{
 		VictimPlayerState->AddToDefeats(1);
@@ -127,7 +129,15 @@ void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacte
 		ElimmedCharacter->Elim(false);
 	}
 	
-	
+	//广播击杀信息
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		ABlasterPlayerController* BlasterPlayer = Cast<ABlasterPlayerController>(*It);
+		if (BlasterPlayer && AttackerPlayerState && VictimPlayerState)
+		{
+			BlasterPlayer->BroadcastElim(AttackerPlayerState, VictimPlayerState);
+		}
+	}
 	
 }
 

@@ -15,6 +15,8 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaTime) override;
 	
+	void BroadcastElim(APlayerState* Attacker, APlayerState* Victim);
+	
 	void SetHUDHealth(float Health, float MaxHealth);
 	void SetHUDShield(float Shield, float MaxShield);
 	void SetHUDScore(float Score);
@@ -44,6 +46,9 @@ protected:
 	virtual void SetupInputComponent() override;
 	void ShowReturnToMainMenu();
 	void ReturnToMainMenuButtonPressed();
+	
+	UFUNCTION(Client, Reliable)
+	void ClientElimAnnouncement(APlayerState* Attacker, APlayerState* Victim);
 	
 	//UPROPERTY(ReplicatedUsing = OnRep_ShowTeamScores)
 	bool bShowTeamScores = false;
