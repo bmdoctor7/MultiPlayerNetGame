@@ -3,11 +3,13 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Components/StaticMeshComponent.h"
 #include "Blaster/Blaster.h"
 #include "Blaster/BlasterComponents/BuffComponent.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
 #include "Blaster/GameMode/BlasterGameMode.h"
+#include "Blaster/GameState/BlasterGameState.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/PlayerState/BlasterPlayerState.h"
 #include "Blaster/Weapon/Weapon.h"
@@ -59,6 +61,15 @@ ABlasterCharacter::ABlasterCharacter()
 	AttachedGrenade = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Attached Grenade"));
 	AttachedGrenade->SetupAttachment(GetMesh(), FName("GrenadeSocket"));
 	AttachedGrenade->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// Crown mesh (hidden by default) - will be shown for top scoring player
+	CrownMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CrownMeshComponent"));
+	CrownMeshComponent->SetupAttachment(GetMesh(), FName("head"));
+	CrownMeshComponent->SetRelativeLocation(FVector::ZeroVector);
+	CrownMeshComponent->SetRelativeRotation(FRotator::ZeroRotator);
+	CrownMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CrownMeshComponent->SetVisibility(false);
+	CrownMeshComponent->SetCastShadow(false);
 	
 	//Collision
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECollisionChannel::ECC_Camera, ECollisionResponse::ECR_Ignore);
@@ -180,6 +191,27 @@ void ABlasterCharacter::PostInitializeComponents()
 		);
 		Buff->SetInitialJumpVelocity(GetCharacterMovement()->JumpZVelocity);
 	}
+	if (LagCompensation)
+	{
+		LagCompensation->Character = this;
+		if (Controller)
+		{
+			LagCompensation->Controller = Cast<ABlasterPlayerController>(Controller);
+		}
+	}
+
+	// Ensure crown mesh component is attached to the configured socket (allows blueprint override)
+	if (CrownMeshComponent)
+	{
+		if (GetMesh())
+		{
+			CrownMeshComponent->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, CrownSocketName);
+			CrownMeshComponent->SetRelativeLocation(FVector::ZeroVector);
+			CrownMeshComponent->SetRelativeRotation(FRotator::ZeroRotator);
+			CrownMeshComponent->SetVisibility(false);
+			CrownMeshComponent->SetHiddenInGame(true);
+		}
+	}
 }
 void ABlasterCharacter::Tick(float DeltaTime)
 {
@@ -284,9 +316,9 @@ void ABlasterCharacter::PollInit()
 	if (BlasterPlayerState == nullptr)
 	{
 		BlasterPlayerState = GetPlayerState<ABlasterPlayerState>();
-		/*if (BlasterPlayerState)
+		if (BlasterPlayerState)
 		{
-			OnPlayerStateInitialized();
+			//OnPlayerStateInitialized();
 
 			ABlasterGameState* BlasterGameState = Cast<ABlasterGameState>(UGameplayStatics::GetGameState(this));
 
@@ -294,7 +326,7 @@ void ABlasterCharacter::PollInit()
 			{
 				MulticastGainedTheLead();
 			}
-		}*/
+		}
 	}
 	if (BlasterPlayerController == nullptr)
 	{
@@ -868,6 +900,30 @@ void ABlasterCharacter::UpdateHUDAmmo()
 }
 #pragma endregion
 
+#pragma region Effect
+void ABlasterCharacter::MulticastGainedTheLead_Implementation()
+{
+	if (CrownMesh == nullptr) return;
+	if (CrownMeshComponent)
+	{
+		CrownMeshComponent->SetStaticMesh(CrownMesh);
+		CrownMeshComponent->SetRelativeLocation(FVector::ZeroVector);
+		CrownMeshComponent->SetRelativeRotation(FRotator::ZeroRotator);
+		CrownMeshComponent->SetVisibility(true);
+		CrownMeshComponent->SetHiddenInGame(false);
+	}
+}
+
+void ABlasterCharacter::MulticastLostTheLead_Implementation()
+{
+	if (CrownMeshComponent)
+	{
+		CrownMeshComponent->SetVisibility(false);
+		CrownMeshComponent->SetHiddenInGame(true);
+	}
+}
+#pragma endregion
+
 #pragma region Elim
 void ABlasterCharacter::Elim(bool bPlayerLeftGame)
 {
@@ -937,11 +993,11 @@ void ABlasterCharacter::MulticastElim_Implementation(bool bPlayerLeftGame)
 	{
 		ShowSniperScopeWidget(false);
 	}
-	/*
-	if (CrownComponent)
+	if (CrownMeshComponent)
 	{
-		CrownComponent->DestroyComponent();
-	}*/
+		CrownMeshComponent->SetVisibility(false);
+		CrownMeshComponent->SetHiddenInGame(true);
+	}
 	
 	GetWorldTimerManager().SetTimer(
 		ElimTimer,

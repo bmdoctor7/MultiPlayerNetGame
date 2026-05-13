@@ -97,14 +97,34 @@ void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacte
 		AttackerPlayerState->AddToScore(1.f);
 		BlasterGameState->UpdateTopScore(AttackerPlayerState);
 		
-		if (VictimPlayerState)
+		//最高得分玩家头上显示皇冠
+		if (BlasterGameState->TopScoringPlayers.Contains(AttackerPlayerState))
 		{
-			VictimPlayerState->AddToDefeats(1);
+			ABlasterCharacter* Leader = Cast<ABlasterCharacter>(AttackerPlayerState->GetPawn());
+			if (Leader)
+			{
+				Leader->MulticastGainedTheLead();
+			}
 		}
-		if (ElimmedCharacter)
+		for (int32 i = 0; i < PlayersCurrentlyInTheLead.Num(); i++)
 		{
-			ElimmedCharacter->Elim(false);
+			if (!BlasterGameState->TopScoringPlayers.Contains(PlayersCurrentlyInTheLead[i]))
+			{
+				ABlasterCharacter* Loser = Cast<ABlasterCharacter>(PlayersCurrentlyInTheLead[i]->GetPawn());
+				if (Loser)
+				{
+					Loser->MulticastLostTheLead();
+				}
+			}
 		}
+	}
+	if (VictimPlayerState)
+	{
+		VictimPlayerState->AddToDefeats(1);
+	}
+	if (ElimmedCharacter)
+	{
+		ElimmedCharacter->Elim(false);
 	}
 	
 	

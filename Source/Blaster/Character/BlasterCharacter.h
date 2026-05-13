@@ -34,13 +34,18 @@ public:
 	UPROPERTY()
 	TMap<FName, class UBoxComponent*> HitCollisionBoxes;
 	UPROPERTY(Replicated)
-	bool bDisableGameplay = false;
+	bool bDisableGameplay = false; //玩家是否离开游戏回到主菜单
 	
 	bool bFinishedSwapping = false;
 	
 	void Elim(bool bPlayerLeftGame); //死亡消失
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastElim(bool bPlayerLeftGame);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastGainedTheLead();
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastLostTheLead();
 	
 						/*  Montage  */
 	void PlayFireMontage(bool bAiming);
@@ -172,7 +177,16 @@ private:
 	class UBuffComponent* Buff;
 	UPROPERTY(VisibleAnywhere)
 	class ULagCompensationComponent* LagCompensation;
-	
+	// Crown mesh shown over leader's head
+	UPROPERTY(EditAnywhere)
+	class UStaticMesh* CrownMesh;
+	UPROPERTY(VisibleAnywhere)
+	class UStaticMeshComponent* CrownMeshComponent;
+
+	// Crown attach settings: only socket name (position adjusted in skeleton/socket editor)
+	UPROPERTY(EditAnywhere, Category = "Crown")
+	FName CrownSocketName = FName(TEXT("head"));
+
 	UPROPERTY(EditAnywhere)
 	float CameraThreshold = 200.f;
 	
