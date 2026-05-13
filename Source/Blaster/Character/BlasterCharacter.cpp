@@ -1110,11 +1110,10 @@ void ABlasterCharacter::DropOrDestroyWeapons()
 		{
 			DropOrDestroyWeapon(Combat->SecondaryWeapon);
 		}
-		/*
 		if (Combat->TheFlag)
 		{
 			Combat->TheFlag->Dropped();
-		}*/
+		}
 	}
 }
 void ABlasterCharacter::DropOrDestroyWeapon(AWeapon* Weapon)
@@ -1122,8 +1121,7 @@ void ABlasterCharacter::DropOrDestroyWeapon(AWeapon* Weapon)
 	if (Weapon == nullptr) return;
 	if (Weapon->bDestroyWeapon)
 	{
-		Weapon->Destroy();
-	}
+		Weapon->Destroy();	}
 	else
 	{
 		Weapon->Dropped();

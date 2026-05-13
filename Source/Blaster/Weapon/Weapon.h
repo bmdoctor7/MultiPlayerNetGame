@@ -156,6 +156,7 @@ private:
 public:
 	void SetWeaponState(EWeaponState State);
 	FORCEINLINE EWeaponType GetWeaponType() const { return WeaponType; }
+	FORCEINLINE ETeam GetTeam() const { return Team; }
 	
 	bool IsFull(); //是否满弹药
 	bool IsEmpty(); //是否空弹药
