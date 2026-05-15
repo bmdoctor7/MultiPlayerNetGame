@@ -22,4 +22,11 @@ public:
 
 protected:
 	virtual void NativeDestruct() override;; //该对象销毁时自动调用
+
+private:
+	// Retry logic for PlayerName replication delay
+	int32 NameRetryAttempts = 0;
+	FTimerHandle NameRetryTimerHandle;
+	static constexpr int32 MaxNameRetryAttempts = 6;
+	static constexpr float NameRetryDelay = 0.5f; // seconds
 };

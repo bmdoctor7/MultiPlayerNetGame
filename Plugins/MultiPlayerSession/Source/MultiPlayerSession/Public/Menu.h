@@ -17,12 +17,13 @@ public:
 	void MenuSetup(int32 NumberOfPublicConnections = 4, FString TypeOfMatch = FString(TEXT("FreeForAll")), FString LobbyPath = FString(TEXT("/Game/ThirdPerson/Maps/Lobby")));
 protected:
 	virtual bool Initialize() override;
+	void NativeDestruct();
 
 	//
 	// Callbacks for the custom delegates on the MultiplayerSessionsSubsystem
 	//
 	UFUNCTION()
-	void OnCreateSession(bool bWasSuccessful);
+	void OnCreateSession(bool bWasSuccessful, const FString& FailureReason);
 	void OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResults, bool bWasSuccessful);
 	void OnJoinSession(EOnJoinSessionCompleteResult::Type Result);
 	UFUNCTION()
@@ -53,5 +54,5 @@ private:
 	UPROPERTY(BlueprintReadWrite, meta = (AllowPrivateAccess = "true"))
 	FString MatchType{TEXT("FreeForAll")};
 
-	FString PathToLobby{TEXT("")}; //项目中大厅地图的路径
+	FString PathToLobby{TEXT("/Game/Maps/Lobby")}; //项目中大厅地图的路径
 };

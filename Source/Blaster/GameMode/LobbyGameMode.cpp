@@ -16,7 +16,7 @@ void ALobbyGameMode::PostLogin(APlayerController* NewPlayer)
 	{
 		UMultiPlayerSessionSubsystem* Subsystem = GameInstance->GetSubsystem<UMultiPlayerSessionSubsystem>();
 		check(Subsystem);
-
+		
 		if (NumberOfPlayers == Subsystem->DesiredNumPublicConnections)
 		{
 			UWorld* World = GetWorld();
