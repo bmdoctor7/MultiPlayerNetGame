@@ -208,6 +208,7 @@ void ABlasterPlayerController::InitTeamScores()
 
 void ABlasterPlayerController::SetHUDRedTeamScore(int32 RedScore)
 {
+	//UE_LOG(LogTemp, Warning, TEXT("PlayerController: SetHUDRedTeamScore!"));
 	BlasterHUD = BlasterHUD == nullptr ? Cast<ABlasterHUD>(GetHUD()) : BlasterHUD;
 	bool bHUDValid = BlasterHUD &&
 		BlasterHUD->CharacterOverlay &&
@@ -221,6 +222,7 @@ void ABlasterPlayerController::SetHUDRedTeamScore(int32 RedScore)
 
 void ABlasterPlayerController::SetHUDBlueTeamScore(int32 BlueScore)
 {
+	//UE_LOG(LogTemp, Warning, TEXT("PlayerController: SetHUDBlueTeamScore!"));
 	BlasterHUD = BlasterHUD == nullptr ? Cast<ABlasterHUD>(GetHUD()) : BlasterHUD;
 	bool bHUDValid = BlasterHUD &&
 		BlasterHUD->CharacterOverlay &&
@@ -629,14 +631,14 @@ void ABlasterPlayerController::HandleMatchHasStarted(bool bTeamsMatch)
 			BlasterHUD->Announcement->SetVisibility(ESlateVisibility::Hidden);
 		}
 		if (!HasAuthority()) return;
-		/*if (bTeamsMatch)
+		if (bTeamsMatch)
 		{
 			InitTeamScores();
 		}
 		else
 		{
 			HideTeamScores();
-		}*/
+		}
 	}
 }
 void ABlasterPlayerController::HandleCooldown()

@@ -18,10 +18,12 @@ void ACaptureTheFlagGameMode::FlagCaptured(AFlag* Flag, AFlagZone* Zone)
 	{
 		if (Zone->Team == ETeam::ET_BlueTeam)
 		{
+			//UE_LOG(LogTemp, Warning, TEXT("GameMode:BlueScore！"));
 			BGameState->BlueTeamScores();
 		}
 		if (Zone->Team == ETeam::ET_RedTeam)
 		{
+			//UE_LOG(LogTemp, Warning, TEXT("GameMode:RedScore！"));
 			BGameState->RedTeamScores();
 		}
 	}

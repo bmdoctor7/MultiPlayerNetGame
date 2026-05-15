@@ -43,6 +43,8 @@ public:
 	UFUNCTION(Server, Reliable)
 	void ServerLaunchGrenade(const FVector_NetQuantize& Target);
 	
+	virtual void BeginPlay() override;
+	
 	//Reload
 	bool bLocallyReloading = false;  //客户端预测
 	void Reload(); //换弹
@@ -57,7 +59,6 @@ public:
 	void PickupAmmo(EWeaponType WeaponType, int32 AmmoAmount);
 	
 protected:
-	virtual void BeginPlay() override;
 	
 					/*  准星设置  */
 	void SetHUDCrosshairs(float DeltaTime);
@@ -215,5 +216,7 @@ private:
 	
 public:
 	FORCEINLINE int32 GetGrenades() const { return Grenades; }
+	FORCEINLINE bool IsHoldingTheFlag() const { return bHoldingTheFlag; }
+	FORCEINLINE AWeapon* GetHeldFlag() const { return TheFlag; }
 	bool ShouldSwapWeapons();
 };

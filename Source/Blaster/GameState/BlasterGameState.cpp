@@ -55,6 +55,7 @@ void ABlasterGameState::BlueTeamScores()
 	ABlasterPlayerController* BPlayer = Cast<ABlasterPlayerController>(GetWorld()->GetFirstPlayerController());
 	if (BPlayer)
 	{
+		//UE_LOG(LogTemp, Warning, TEXT("GameState:BlueTeamScore!"));
 		BPlayer->SetHUDBlueTeamScore(BlueTeamScore);
 	}
 }
