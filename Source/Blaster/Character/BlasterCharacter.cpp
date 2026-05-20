@@ -245,6 +245,10 @@ void ABlasterCharacter::Destroyed()
 void ABlasterCharacter::HideCameraIfCharacterClose() const
 {
 	if (!IsLocallyControlled()) return;
+
+	// ★ 第一人称模式下不执行隐藏逻辑（由 SwitchViewMode 管理）
+	if (CurrentViewMode == EViewMode::FirstPerson) return;
+
 	if ((FollowCamera->GetComponentLocation() - GetActorLocation()).Size() < CameraThreshold)
 	{
 		GetMesh()->SetVisibility(false);
@@ -494,6 +498,10 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		{
 			EnhancedInputComponent->BindAction(ThrowGrenadeAction, ETriggerEvent::Started, this, &ABlasterCharacter::GrenadeButtonPressed);
 		}
+		if (ViewToggleAction)
+		{
+			EnhancedInputComponent->BindAction(ViewToggleAction, ETriggerEvent::Started, this, &ABlasterCharacter::ViewTogglePressed);
+		}
 	}
 }
 void ABlasterCharacter::Move(const FInputActionValue& Value)
@@ -617,7 +625,7 @@ void ABlasterCharacter::ReloadButtonPressed()
 		Combat->Reload();
 	}
 }
-void ABlasterCharacter::GrenadeButtonPressed()
+	void ABlasterCharacter::GrenadeButtonPressed()
 {
 	if (Combat)
 	{
@@ -625,7 +633,55 @@ void ABlasterCharacter::GrenadeButtonPressed()
 		Combat->ThrowGrenade();
 	}
 }
-#pragma endregion
+
+	void ABlasterCharacter::ViewTogglePressed()
+{
+	if (!IsLocallyControlled()) return;
+
+	EViewMode NewMode = (CurrentViewMode == EViewMode::ThirdPerson)
+		? EViewMode::FirstPerson
+		: EViewMode::ThirdPerson;
+
+	SwitchViewMode(NewMode);
+}
+
+	void ABlasterCharacter::SwitchViewMode(EViewMode NewMode)
+{
+	if (!IsLocallyControlled()) return;
+
+	CurrentViewMode = NewMode;
+
+	switch (CurrentViewMode)
+	{
+	case EViewMode::FirstPerson:
+		if (CameraBoom)
+		{
+			CameraBoom->TargetArmLength = firstViewArmLength;
+		}
+		if (GetMesh())
+		{
+			GetMesh()->SetOwnerNoSee(true);
+		}
+		if (Combat && Combat->EquippedWeapon)
+		{
+			Combat->EquippedWeapon->GetWeaponMesh()->SetOwnerNoSee(false);
+		}
+		break;
+
+	case EViewMode::ThirdPerson:
+		if (CameraBoom)
+		{
+			CameraBoom->TargetArmLength = 600.f;
+		}
+		if (GetMesh())
+		{
+			GetMesh()->SetOwnerNoSee(false);
+		}
+		break;
+	}
+}
+
+	#pragma endregion
 
 #pragma region ReturnToMenu
 void ABlasterCharacter::ServerLeaveGame_Implementation()

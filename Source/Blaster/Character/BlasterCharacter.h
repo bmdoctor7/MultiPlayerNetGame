@@ -16,6 +16,13 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLeftGame);
 
+UENUM(BlueprintType)
+enum class EViewMode : uint8
+{
+	ThirdPerson  UMETA(DisplayName = "第三人称"),
+	FirstPerson  UMETA(DisplayName = "第一人称")
+};
+
 UCLASS()
 class BLASTER_API ABlasterCharacter : public ACharacter,public IInteractWithCrosshairsInterface
 {
@@ -91,6 +98,8 @@ public:
 	UInputAction* ReloadAction;
 	UPROPERTY(EditAnywhere, Category = Input)
 	UInputAction* ThrowGrenadeAction;
+	UPROPERTY(EditAnywhere, Category = Input)
+	UInputAction* ViewToggleAction;
 	void Move(const struct FInputActionValue& Value);
 	void Look(const struct FInputActionValue& Value);
 	void JumpPressed(const struct FInputActionValue& Value);
@@ -103,6 +112,8 @@ public:
 	void FireButtonReleased();
 	void ReloadButtonPressed();
 	void GrenadeButtonPressed();
+	void ViewTogglePressed();
+	void SwitchViewMode(EViewMode NewMode);
 
 	
 	
@@ -174,6 +185,9 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	UStaticMeshComponent* AttachedGrenade;
 	
+	UPROPERTY(EditAnywhere)
+	float firstViewArmLength = 0.f; //第一人称视角时的摄像机臂长（初始值在蓝图中设置）
+	
 					/*  Components */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	class UCombatComponent* Combat;
@@ -195,7 +209,9 @@ private:
 	float CameraThreshold = 200.f;
 	
 	bool bLeftGame = false; //是否离开游戏
-	
+
+	EViewMode CurrentViewMode = EViewMode::ThirdPerson;
+
 	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float MaxHealth = 100.f;
 	UPROPERTY(ReplicatedUsing = OnRep_Health, VisibleAnywhere, Category = "Player Stats")
@@ -316,6 +332,8 @@ public:
 	FORCEINLINE ULagCompensationComponent* GetLagCompensation() const { return LagCompensation; }
 	FORCEINLINE UAnimMontage* GetReloadMontage() const { return ReloadMontage; }
 	FORCEINLINE UStaticMeshComponent* GetAttachedGrenade() const { return AttachedGrenade; }
+	
+	FORCEINLINE EViewMode GetViewMode() const { return CurrentViewMode; }
 	
 	float CalculateSpeed() const;
 	FORCEINLINE float GetHealth() const { return Health; }
