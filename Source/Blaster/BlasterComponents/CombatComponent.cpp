@@ -47,7 +47,7 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	{
 		FHitResult HitResult;
 		TraceUnderCrosshairs(HitResult);
-		HitTarget = HitResult.ImpactPoint; //FVector_NetQuantize&
+		// ★ HitTarget 已在 TraceUnderCrosshairs 内正确设置，此处不再覆盖
 
 		SetHUDCrosshairs(DeltaTime); //屏幕准星
 		InterpFOV(DeltaTime);
@@ -266,7 +266,8 @@ void UCombatComponent::TraceUnderCrosshairs(FHitResult& TraceHitResult)
 			End,
 			ECollisionChannel::ECC_Visibility
 		);
-		HitTarget = TraceHitResult.ImpactPoint;
+		// ★ 修复：没有命中时不能用 ImpactPoint（零向量），改用 End 点
+		HitTarget = TraceHitResult.bBlockingHit ? TraceHitResult.ImpactPoint : End;
 		//DrawDebugSphere(GetWorld(), HitTarget, 16.f, 12, FColor::Red,false, 0.f);
 
 		//准星射到其他人物身上时变红
