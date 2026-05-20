@@ -17,3 +17,4 @@
 - 我的插件代码原本是完全复制粘贴老师仓库里的 `https://github.com/DruidMech/MultiplayerCourseMenuSystem` ，但是在一开始没启用 SteamSockets 时，一直只能 host ，没办法 join 到其他人，所以就开始猛猛 vibe coding 加了很多调试信息，如果开了SteamSockets 插件还是不行的话可以试试用我的插件代码
 - 还有一个小问题就是 flagzone 的检测代码，因为我没有用课程同款的素材和动作，导致一直是角色先触碰到 overlap 的区域导致检测不到 flag，所以如果有类似问题可以参考我的代码
 - 最后是武器的素材包，现在的 fab 商店找不到了，想要用课程同款的可以私信我要压缩包（虽然我也是找群 u 要的）
+- 5.21 修复 ： 朝天空或者超远距离的目标开火时，子弹会飞向世界原点，原因是cobatcomponent里HitTarget的设置，可以这样写`HitTarget = TraceHitResult.bBlockingHit ? TraceHitResult.ImpactPoint : End;`,然后在Tick里删掉`HitTarget = TraceHitResult.ImpactPoint;`
