@@ -656,21 +656,33 @@ void ABlasterCharacter::ReloadButtonPressed()
 	case EViewMode::FirstPerson:
 		if (CameraBoom)
 		{
+			// 保存当前相对变换（包括你在蓝图里调好的偏移和旋转）
+			SavedBoomTransform = CameraBoom->GetRelativeTransform();
+
+			// 挂载到 head 骨骼插槽
+			CameraBoom->AttachToComponent(
+				GetMesh(),
+				FAttachmentTransformRules::SnapToTargetIncludingScale,
+				FName("FPShead")
+			);
 			CameraBoom->TargetArmLength = firstViewArmLength;
 		}
 		if (GetMesh())
 		{
 			GetMesh()->SetOwnerNoSee(true);
 		}
-		if (Combat && Combat->EquippedWeapon)
-		{
-			Combat->EquippedWeapon->GetWeaponMesh()->SetOwnerNoSee(false);
-		}
 		break;
 
 	case EViewMode::ThirdPerson:
 		if (CameraBoom)
 		{
+			// 先挂回 Mesh 根组件（保持世界位置）
+			CameraBoom->AttachToComponent(
+				GetMesh(),
+				FAttachmentTransformRules::KeepWorldTransform
+			);
+			// 还原切换前的相对变换（你在蓝图里调的位置/旋转都会恢复）
+			CameraBoom->SetRelativeTransform(SavedBoomTransform);
 			CameraBoom->TargetArmLength = 600.f;
 		}
 		if (GetMesh())

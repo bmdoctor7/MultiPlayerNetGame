@@ -185,8 +185,9 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	UStaticMeshComponent* AttachedGrenade;
 	
-	UPROPERTY(EditAnywhere)
-	float firstViewArmLength = 0.f; //第一人称视角时的摄像机臂长（初始值在蓝图中设置）
+	UPROPERTY(EditAnywhere, meta = (ClampMin = "0.0", ClampMax = "50.0"))
+	float firstViewArmLength = 10.f; //第一人称视角时的摄像机臂长，相机沿头部前方偏移的距离
+	FTransform SavedBoomTransform; //切换视角前保存的 CameraBoom 相对变换
 	
 					/*  Components */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
