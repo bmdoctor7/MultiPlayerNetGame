@@ -74,3 +74,6 @@ Plugins/**/Intermediate/*
 # Cache files for the editor to use
 DerivedDataCache/*
 
+
+# 虚幻盒子自动安装的 UnrealAgentLink 插件，不需要进版本库
+Plugins/UnrealAgentLink/

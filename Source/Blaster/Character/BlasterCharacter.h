@@ -38,6 +38,11 @@ public:
 	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
 	void SpawnDefaultWeapon();
 	virtual void OnRep_ReplicatedMovement() override;
+
+	/** GAS：服务器在占有角色时初始化 ASC 的 ActorInfo */
+	virtual void PossessedBy(class AController* NewController) override;
+	/** GAS：客户端等 PlayerState 复制到达后初始化 ASC 的 ActorInfo */
+	virtual void OnRep_PlayerState() override;
 	
 	UPROPERTY()
 	TMap<FName, class UBoxComponent*> HitCollisionBoxes;
@@ -120,6 +125,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	void PollInit();  //初始化
+	void InitAbilityActorInfo(); //GAS：把 ASC 的 Owner/Avatar 指向 PlayerState / 本角色
 	void OnPlayerStateInitialized();
 	void SetSpawnPoint(); //设置队伍出生点
 	UFUNCTION()

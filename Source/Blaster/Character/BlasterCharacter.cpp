@@ -5,6 +5,7 @@
 #include "InputActionValue.h"
 #include "Components/StaticMeshComponent.h"
 #include "Blaster/Blaster.h"
+#include "Blaster/AbilitySystem/BlasterAbilitySystemComponent.h"
 #include "Blaster/BlasterComponents/BuffComponent.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
@@ -321,6 +322,34 @@ void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const 
 }
 
 #pragma region Init
+void ABlasterCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	// 服务器走这里：占有发生时 PlayerState 已经设好，可以直接初始化 ASC
+	InitAbilityActorInfo();
+}
+
+void ABlasterCharacter::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+
+	// 客户端走这里：PlayerState 复制到达之后才有 ASC
+	InitAbilityActorInfo();
+}
+
+void ABlasterCharacter::InitAbilityActorInfo()
+{
+	ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>();
+	if (PS == nullptr) return;
+
+	UBlasterAbilitySystemComponent* ASC = PS->GetBlasterAbilitySystemComponent();
+	if (ASC == nullptr) return;
+
+	// Owner = PlayerState（属性和 GE 都存那儿），Avatar = 本角色（技能要在世界里动手脚时靠它）
+	ASC->InitAbilityActorInfo(PS, this);
+}
+
 void ABlasterCharacter::PollInit()
 {
 	if (BlasterPlayerState == nullptr)

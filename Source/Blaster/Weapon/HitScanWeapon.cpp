@@ -1,6 +1,7 @@
 #include "HitScanWeapon.h"
 
 #include "Blaster/Character/BlasterCharacter.h"
+#include "Blaster/BlasterComponents/LagCompensationComponent.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "Kismet/GameplayStatics.h"
@@ -43,7 +44,7 @@ void AHitScanWeapon::Fire(const FVector& HitTarget)
 			}
 			if (!HasAuthority() && bUseServerSideRewind)
 			{
-				/*BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(OwnerPawn) : BlasterOwnerCharacter;
+				BlasterOwnerCharacter = BlasterOwnerCharacter == nullptr ? Cast<ABlasterCharacter>(OwnerPawn) : BlasterOwnerCharacter;
 				BlasterOwnerController = BlasterOwnerController == nullptr ? Cast<ABlasterPlayerController>(InstigatorController) : BlasterOwnerController;
 				if (BlasterOwnerController && BlasterOwnerCharacter && BlasterOwnerCharacter->GetLagCompensation() && BlasterOwnerCharacter->IsLocallyControlled())
 				{
@@ -53,7 +54,7 @@ void AHitScanWeapon::Fire(const FVector& HitTarget)
 						HitTarget,
 						BlasterOwnerController->GetServerTime() - BlasterOwnerController->SingleTripTime
 					);
-				}*/
+				}
 			}
 		}
 		if (ImpactParticles)
