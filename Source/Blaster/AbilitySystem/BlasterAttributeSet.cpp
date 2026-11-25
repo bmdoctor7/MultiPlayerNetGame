@@ -1,15 +1,21 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Blaster/AbilitySystem/BlasterAttributeSet.h"
+#include "AbilitySystemBlueprintLibrary.h"
+#include "Blaster/Blaster.h"
+#include "Blaster/Character/BlasterCharacter.h"
+#include "GameplayEffectExtension.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/Pawn.h"
 #include "Net/UnrealNetwork.h"
 
 UBlasterAttributeSet::UBlasterAttributeSet()
 {
-	// 与 ABlasterCharacter 现有的默认值保持一致，方便下一步直接对拍
 	InitHealth(100.f);
 	InitMaxHealth(100.f);
 	InitShield(0.f);
 	InitMaxShield(100.f);
+	InitIncomingDamage(0.f);
 }
 
 void UBlasterAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -28,9 +34,6 @@ void UBlasterAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribut
 {
 	Super::PreAttributeChange(Attribute, NewValue);
 
-	// 注意：PreAttributeChange 改的是 CurrentValue，BaseValue 不受影响。
-	// 所以这里只做"显示层"的夹取，真正的上下限要在 PostGameplayEffectExecute 里用
-	// SetNumericAttributeBase 再夹一次（那一步等伤害迁移过来时再加）。
 	if (Attribute == GetHealthAttribute())
 	{
 		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxHealth());
@@ -42,6 +45,137 @@ void UBlasterAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribut
 	else if (Attribute == GetMaxHealthAttribute() || Attribute == GetMaxShieldAttribute())
 	{
 		NewValue = FMath::Max(NewValue, 0.f);
+	}
+}
+
+void UBlasterAttributeSet::PreAttributeBaseChange(const FGameplayAttribute& Attribute, float& NewValue) const
+{
+	Super::PreAttributeBaseChange(Attribute, NewValue);
+
+	if (Attribute == GetHealthAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxHealth());
+	}
+	else if (Attribute == GetShieldAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxShield());
+	}
+	else if (Attribute == GetMaxHealthAttribute() || Attribute == GetMaxShieldAttribute())
+	{
+		NewValue = FMath::Max(NewValue, 0.f);
+	}
+}
+
+void UBlasterAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
+{
+	Super::PostGameplayEffectExecute(Data);
+
+	if (Data.EvaluatedData.Attribute == GetMaxHealthAttribute())
+	{
+		const float ClampedMaxHealth = FMath::Max(GetMaxHealth(), 0.f);
+		SetMaxHealth(ClampedMaxHealth);
+		if (GetHealth() > ClampedMaxHealth)
+		{
+			SetHealth(ClampedMaxHealth);
+		}
+	}
+	else if (Data.EvaluatedData.Attribute == GetMaxShieldAttribute())
+	{
+		const float ClampedMaxShield = FMath::Max(GetMaxShield(), 0.f);
+		SetMaxShield(ClampedMaxShield);
+		if (GetShield() > ClampedMaxShield)
+		{
+			SetShield(ClampedMaxShield);
+		}
+	}
+	else if (Data.EvaluatedData.Attribute == GetHealthAttribute())
+	{
+		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth()));
+	}
+	else if (Data.EvaluatedData.Attribute == GetShieldAttribute())
+	{
+		SetShield(FMath::Clamp(GetShield(), 0.f, GetMaxShield()));
+	}
+	else if (Data.EvaluatedData.Attribute == GetIncomingDamageAttribute())
+	{
+		const float LocalIncomingDamage = GetIncomingDamage();
+		SetIncomingDamage(0.f);
+
+		if (LocalIncomingDamage <= 0.f || !FMath::IsFinite(LocalIncomingDamage))
+		{
+			return;
+		}
+
+		AActor* TargetAvatar = Data.Target.AbilityActorInfo.IsValid() ? Data.Target.AbilityActorInfo->AvatarActor.Get() : nullptr;
+		ABlasterCharacter* TargetCharacter = Cast<ABlasterCharacter>(TargetAvatar);
+		if (TargetCharacter == nullptr)
+		{
+			UE_LOG(LogBlasterGAS, Warning, TEXT("PostGameplayEffectExecute: IncomingDamage ignored, TargetAvatar=%s is not ABlasterCharacter."), *GetNameSafe(TargetAvatar));
+			return;
+		}
+
+		if (TargetCharacter->IsElimmed())
+		{
+			UE_LOG(LogBlasterGAS, Verbose, TEXT("PostGameplayEffectExecute: IncomingDamage=%.2f ignored for already eliminated Target=%s."), LocalIncomingDamage, *GetNameSafe(TargetCharacter));
+			return;
+		}
+
+		const float OldShield = GetShield();
+		const float OldHealth = GetHealth();
+		const float ShieldAbsorbed = FMath::Min(OldShield, LocalIncomingDamage);
+		const float NewShield = FMath::Clamp(OldShield - ShieldAbsorbed, 0.f, GetMaxShield());
+		const float RemainingToHealth = LocalIncomingDamage - ShieldAbsorbed;
+		const float NewHealth = FMath::Clamp(OldHealth - RemainingToHealth, 0.f, GetMaxHealth());
+		const float ActualHealthDamage = OldHealth - NewHealth;
+
+		SetShield(NewShield);
+		SetHealth(NewHealth);
+
+		const FGameplayEffectContextHandle& ContextHandle = Data.EffectSpec.GetContext();
+		AController* AttackerController = nullptr;
+		if (AActor* InstigatorActor = ContextHandle.GetInstigator())
+		{
+			if (APawn* InstigatorPawn = Cast<APawn>(InstigatorActor))
+			{
+				AttackerController = InstigatorPawn->GetController();
+			}
+			else
+			{
+				AttackerController = Cast<AController>(InstigatorActor);
+			}
+		}
+		if (AttackerController == nullptr && ContextHandle.GetInstigatorAbilitySystemComponent() && ContextHandle.GetInstigatorAbilitySystemComponent() != &Data.Target)
+		{
+			if (ContextHandle.GetInstigatorAbilitySystemComponent()->AbilityActorInfo.IsValid())
+			{
+				AttackerController = ContextHandle.GetInstigatorAbilitySystemComponent()->AbilityActorInfo->PlayerController.Get();
+			}
+		}
+
+		const bool bShieldBroken = (OldShield > 0.f && NewShield <= 0.f);
+		const bool bLethal = (NewHealth <= 0.f);
+
+		UE_LOG(LogBlasterGAS, Log,
+			TEXT("DamageResolved: Target=%s Attacker=%s Causer=%s In=%.2f ShieldLoss=%.2f HealthLoss=%.2f ShieldAfter=%.2f HealthAfter=%.2f Lethal=%d"),
+			*GetNameSafe(TargetCharacter),
+			*GetNameSafe(AttackerController),
+			*GetNameSafe(ContextHandle.GetEffectCauser()),
+			LocalIncomingDamage,
+			ShieldAbsorbed,
+			ActualHealthDamage,
+			NewShield,
+			NewHealth,
+			bLethal ? 1 : 0);
+
+		TargetCharacter->HandleGASDamageResolved(
+			AttackerController,
+			ContextHandle.GetEffectCauser(),
+			LocalIncomingDamage,
+			ShieldAbsorbed,
+			ActualHealthDamage,
+			bShieldBroken,
+			bLethal
+		);
 	}
 }
 
