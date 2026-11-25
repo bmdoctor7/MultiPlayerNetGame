@@ -30,27 +30,27 @@ public:
 	void AddToDefeats(int32 DefeatsAmount);
 	
 private:
-	UPROPERTY()
-	class ABlasterCharacter* Character;
-	UPROPERTY()
-	class ABlasterPlayerController* Controller;
-	
 	UPROPERTY(ReplicatedUsing = OnRep_Defeats)
-	int32 Defeats;
-	
+	int32 Defeats = 0;
+
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
 	ETeam Team = ETeam::ET_NoTeam;
 	UFUNCTION()
 	void OnRep_Team(); //每次改变阵营时要服务器同步
-	
+
 public:
 	FORCEINLINE ETeam GetTeam() const { return Team; }
 	void SetTeam(ETeam TeamToSet);
 
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 
 private:
+	void EnsureAttributeSetRegistered();
+	void PushScoreToHUD();
+	void PushDefeatsToHUD();
+
 	/** GAS：ASC 挂在 PlayerState 上，Character 复活重建时属性和 GE 都保得住 */
 	UPROPERTY(VisibleAnywhere, Category = "GAS")
 	UBlasterAbilitySystemComponent* AbilitySystemComponent;
