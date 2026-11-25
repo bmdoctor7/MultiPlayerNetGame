@@ -238,15 +238,7 @@ private:
 
 	EViewMode CurrentViewMode = EViewMode::ThirdPerson;
 
-	/** 出生配置基线（保留原字段名以兼容蓝图默认值覆盖，权威运行时数值归 UBlasterAttributeSet） */
-	UPROPERTY(EditAnywhere, Category = "Player Stats")
-	float MaxHealth = 100.f;
-	UPROPERTY(EditAnywhere, Category = "Player Stats")
-	float MaxShield = 100.f;
-	UPROPERTY(EditAnywhere, Category = "Player Stats")
-	float Shield = 0.f;
-
-	/** 可选：蓝图配置的出生血盾初始化 GE；未配置时自动使用 C++ 默认 UGE_BlasterVitalInit */
+	/** 蓝图配置的出生血盾初始化 GE（如 GE_VitalInit） */
 	UPROPERTY(EditDefaultsOnly, Category = "GAS|Attributes")
 	TSubclassOf<UGameplayEffect> DefaultVitalAttributesEffect;
 

@@ -9,7 +9,6 @@
 #include "Blaster/AbilitySystem/BlasterAbilitySystemLibrary.h"
 #include "Blaster/AbilitySystem/BlasterAttributeSet.h"
 #include "Blaster/AbilitySystem/BlasterGameplayTags.h"
-#include "Blaster/AbilitySystem/Effects/GE_BlasterVitalInit.h"
 #include "Blaster/BlasterComponents/BuffComponent.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
@@ -439,28 +438,29 @@ void ABlasterCharacter::InitializeDefaultAttributes()
 
 	ASC->RemoveLooseGameplayTag(BlasterGameplayTags::State_Dead);
 
-	TSubclassOf<UGameplayEffect> VitalEffectClass = DefaultVitalAttributesEffect
-		? DefaultVitalAttributesEffect
-		: TSubclassOf<UGameplayEffect>(UGE_BlasterVitalInit::StaticClass());
+	if (DefaultVitalAttributesEffect == nullptr)
+	{
+		UE_LOG(LogBlasterGAS, Error, TEXT("InitializeDefaultAttributes failed: DefaultVitalAttributesEffect is not set on %s."),
+			*GetNameSafe(this));
+		return;
+	}
 
 	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
 	ContextHandle.AddSourceObject(this);
 
-	const FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(VitalEffectClass, 1.f, ContextHandle);
+	const FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(DefaultVitalAttributesEffect, 1.f, ContextHandle);
 	if (!SpecHandle.IsValid() || !SpecHandle.Data.IsValid())
 	{
 		UE_LOG(LogBlasterGAS, Error, TEXT("InitializeDefaultAttributes failed: invalid spec for %s on %s."),
-			*GetNameSafe(VitalEffectClass.Get()), *GetNameSafe(this));
+			*GetNameSafe(DefaultVitalAttributesEffect.Get()), *GetNameSafe(this));
 		return;
 	}
 
-	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_MaxHealth, MaxHealth);
-	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_Health, MaxHealth);
-	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_MaxShield, MaxShield);
-	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_Shield, Shield);
-
 	ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 	bVitalAttributesInitialized = true;
+
+	UE_LOG(LogBlasterGAS, Log, TEXT("InitializeDefaultAttributes: Applied %s on %s."),
+		*GetNameSafe(DefaultVitalAttributesEffect.Get()), *GetNameSafe(this));
 }
 
 void ABlasterCharacter::PollInit()
@@ -1365,7 +1365,7 @@ float ABlasterCharacter::GetHealth() const
 	{
 		return AS->GetHealth();
 	}
-	return MaxHealth;
+	return 0.f;
 }
 
 void ABlasterCharacter::SetHealth(float Amount)
@@ -1383,7 +1383,7 @@ float ABlasterCharacter::GetMaxHealth() const
 	{
 		return AS->GetMaxHealth();
 	}
-	return MaxHealth;
+	return 0.f;
 }
 
 float ABlasterCharacter::GetShield() const
@@ -1392,7 +1392,7 @@ float ABlasterCharacter::GetShield() const
 	{
 		return AS->GetShield();
 	}
-	return Shield;
+	return 0.f;
 }
 
 void ABlasterCharacter::SetShield(float Amount)
@@ -1410,7 +1410,7 @@ float ABlasterCharacter::GetMaxShield() const
 	{
 		return AS->GetMaxShield();
 	}
-	return MaxShield;
+	return 0.f;
 }
 
 void ABlasterCharacter::SetHoldingTheFlag(bool bHolding)

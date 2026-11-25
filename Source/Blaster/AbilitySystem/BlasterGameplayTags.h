@@ -7,12 +7,8 @@
 
 namespace BlasterGameplayTags
 {
-	// SetByCaller & Initialization Tags
+	// SetByCaller Tags
 	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage);
-	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Init_MaxHealth);
-	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Init_Health);
-	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Init_MaxShield);
-	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Init_Shield);
 
 	// Damage Context Tags
 	BLASTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Hit_HeadShot);
