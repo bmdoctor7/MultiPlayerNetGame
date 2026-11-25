@@ -1,5 +1,7 @@
 #include "BlasterPlayerController.h"
 
+#include "AbilitySystemComponent.h"
+#include "Blaster/AbilitySystem/BlasterAttributeSet.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Blaster/BlasterTypes/Announcement.h"
 #include "Blaster/Character/BlasterCharacter.h"
@@ -43,12 +45,135 @@ void ABlasterPlayerController::BeginPlay()
 void ABlasterPlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
-	ABlasterCharacter* BlasterCharacter = Cast<ABlasterCharacter>(InPawn);
-	if (BlasterCharacter)
+
+	if (IsLocalController())
 	{
-		SetHUDHealth(BlasterCharacter->GetHealth(), BlasterCharacter->GetMaxHealth());
+		if (ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>())
+		{
+			BindToAbilitySystem(PS->GetAbilitySystemComponent());
+		}
 	}
 }
+
+void ABlasterPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	UnbindFromAbilitySystem();
+	Super::EndPlay(EndPlayReason);
+}
+
+void ABlasterPlayerController::BindToAbilitySystem(UAbilitySystemComponent* InASC)
+{
+	if (!IsLocalController() || InASC == nullptr)
+	{
+		return;
+	}
+
+	if (BoundASC.Get() == InASC)
+	{
+		RefreshVitalHUDFromASC();
+		return;
+	}
+
+	UnbindFromAbilitySystem();
+	BoundASC = InASC;
+
+	HealthChangedDelegateHandle = InASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetHealthAttribute())
+		.AddUObject(this, &ABlasterPlayerController::OnHealthAttributeChanged);
+	MaxHealthChangedDelegateHandle = InASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetMaxHealthAttribute())
+		.AddUObject(this, &ABlasterPlayerController::OnMaxHealthAttributeChanged);
+	ShieldChangedDelegateHandle = InASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetShieldAttribute())
+		.AddUObject(this, &ABlasterPlayerController::OnShieldAttributeChanged);
+	MaxShieldChangedDelegateHandle = InASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetMaxShieldAttribute())
+		.AddUObject(this, &ABlasterPlayerController::OnMaxShieldAttributeChanged);
+
+	RefreshVitalHUDFromASC();
+}
+
+void ABlasterPlayerController::UnbindFromAbilitySystem()
+{
+	if (UAbilitySystemComponent* OldASC = BoundASC.Get())
+	{
+		if (HealthChangedDelegateHandle.IsValid())
+		{
+			OldASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetHealthAttribute()).Remove(HealthChangedDelegateHandle);
+		}
+		if (MaxHealthChangedDelegateHandle.IsValid())
+		{
+			OldASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetMaxHealthAttribute()).Remove(MaxHealthChangedDelegateHandle);
+		}
+		if (ShieldChangedDelegateHandle.IsValid())
+		{
+			OldASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetShieldAttribute()).Remove(ShieldChangedDelegateHandle);
+		}
+		if (MaxShieldChangedDelegateHandle.IsValid())
+		{
+			OldASC->GetGameplayAttributeValueChangeDelegate(UBlasterAttributeSet::GetMaxShieldAttribute()).Remove(MaxShieldChangedDelegateHandle);
+		}
+	}
+
+	HealthChangedDelegateHandle.Reset();
+	MaxHealthChangedDelegateHandle.Reset();
+	ShieldChangedDelegateHandle.Reset();
+	MaxShieldChangedDelegateHandle.Reset();
+	BoundASC.Reset();
+}
+
+void ABlasterPlayerController::RefreshVitalHUDFromASC()
+{
+	const UAbilitySystemComponent* ASC = BoundASC.Get();
+	if (ASC == nullptr) return;
+
+	const UBlasterAttributeSet* AS = ASC->GetSet<UBlasterAttributeSet>();
+	if (AS == nullptr) return;
+
+	SetHUDHealth(AS->GetHealth(), AS->GetMaxHealth());
+	SetHUDShield(AS->GetShield(), AS->GetMaxShield());
+}
+
+void ABlasterPlayerController::OnHealthAttributeChanged(const FOnAttributeChangeData& Data)
+{
+	if (const UAbilitySystemComponent* ASC = BoundASC.Get())
+	{
+		if (const UBlasterAttributeSet* AS = ASC->GetSet<UBlasterAttributeSet>())
+		{
+			SetHUDHealth(Data.NewValue, AS->GetMaxHealth());
+		}
+	}
+}
+
+void ABlasterPlayerController::OnMaxHealthAttributeChanged(const FOnAttributeChangeData& Data)
+{
+	if (const UAbilitySystemComponent* ASC = BoundASC.Get())
+	{
+		if (const UBlasterAttributeSet* AS = ASC->GetSet<UBlasterAttributeSet>())
+		{
+			SetHUDHealth(AS->GetHealth(), Data.NewValue);
+		}
+	}
+}
+
+void ABlasterPlayerController::OnShieldAttributeChanged(const FOnAttributeChangeData& Data)
+{
+	if (const UAbilitySystemComponent* ASC = BoundASC.Get())
+	{
+		if (const UBlasterAttributeSet* AS = ASC->GetSet<UBlasterAttributeSet>())
+		{
+			SetHUDShield(Data.NewValue, AS->GetMaxShield());
+		}
+	}
+}
+
+void ABlasterPlayerController::OnMaxShieldAttributeChanged(const FOnAttributeChangeData& Data)
+{
+	if (const UAbilitySystemComponent* ASC = BoundASC.Get())
+	{
+		if (const UBlasterAttributeSet* AS = ASC->GetSet<UBlasterAttributeSet>())
+		{
+			SetHUDShield(AS->GetShield(), Data.NewValue);
+		}
+	}
+}
+
 void ABlasterPlayerController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -61,6 +186,17 @@ void ABlasterPlayerController::Tick(float DeltaTime)
 
 void ABlasterPlayerController::PollInit()
 {
+	if (BoundASC == nullptr && IsLocalController())
+	{
+		if (ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>())
+		{
+			if (UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent())
+			{
+				BindToAbilitySystem(ASC);
+			}
+		}
+	}
+
 	if (CharacterOverlay == nullptr)
 	{
 		if (BlasterHUD && BlasterHUD->CharacterOverlay)
@@ -68,12 +204,19 @@ void ABlasterPlayerController::PollInit()
 			CharacterOverlay = BlasterHUD->CharacterOverlay;
 			if (CharacterOverlay)
 			{
-				if (bInitializeHealth) SetHUDHealth(HUDHealth, HUDMaxHealth);
+				if (BoundASC.IsValid())
+				{
+					RefreshVitalHUDFromASC();
+				}
+				else
+				{
+					if (bInitializeHealth) SetHUDHealth(HUDHealth, HUDMaxHealth);
+					if (bInitializeShield) SetHUDShield(HUDShield, HUDMaxShield);
+				}
 				if (bInitializeScore) SetHUDScore(HUDScore);
 				if (bInitializeDefeats) SetHUDDefeats(HUDDefeats);
 				if (bInitializeWeaponAmmo) SetHUDWeaponAmmo(HUDWeaponAmmo);
 				if (bInitializeCarriedAmmo) SetHUDCarriedAmmo(HUDCarriedAmmo);
-				if (bInitializeShield) SetHUDShield(HUDShield, HUDMaxShield);
 				ABlasterCharacter* BlasterCharacter = Cast<ABlasterCharacter>(GetPawn());
 				if (BlasterCharacter && BlasterCharacter->GetCombat())
 				{
@@ -243,7 +386,7 @@ void ABlasterPlayerController::SetHUDHealth(float Health, float MaxHealth)
 		BlasterHUD->CharacterOverlay->HealthText;
 	if (bHUDValid)
 	{
-		const float HealthPercent = Health / MaxHealth;
+		const float HealthPercent = MaxHealth > 0.f ? FMath::Clamp(Health / MaxHealth, 0.f, 1.f) : 0.f;
 		BlasterHUD->CharacterOverlay->HealthBar->SetPercent(HealthPercent);
 		FString HealthText = FString::Printf(TEXT("%d/%d"), FMath::CeilToInt(Health), FMath::CeilToInt(MaxHealth));
 		BlasterHUD->CharacterOverlay->HealthText->SetText(FText::FromString(HealthText));
@@ -264,7 +407,7 @@ void ABlasterPlayerController::SetHUDShield(float Shield, float MaxShield)
 		BlasterHUD->CharacterOverlay->ShieldText;
 	if (bHUDValid)
 	{
-		const float ShieldPercent = Shield / MaxShield;
+		const float ShieldPercent = MaxShield > 0.f ? FMath::Clamp(Shield / MaxShield, 0.f, 1.f) : 0.f;
 		BlasterHUD->CharacterOverlay->ShieldBar->SetPercent(ShieldPercent);
 		FString ShieldText = FString::Printf(TEXT("%d/%d"), FMath::CeilToInt(Shield), FMath::CeilToInt(MaxShield));
 		BlasterHUD->CharacterOverlay->ShieldText->SetText(FText::FromString(ShieldText));

@@ -6,6 +6,10 @@
 #include "Components/StaticMeshComponent.h"
 #include "Blaster/Blaster.h"
 #include "Blaster/AbilitySystem/BlasterAbilitySystemComponent.h"
+#include "Blaster/AbilitySystem/BlasterAbilitySystemLibrary.h"
+#include "Blaster/AbilitySystem/BlasterAttributeSet.h"
+#include "Blaster/AbilitySystem/BlasterGameplayTags.h"
+#include "Blaster/AbilitySystem/Effects/GE_BlasterVitalInit.h"
 #include "Blaster/BlasterComponents/BuffComponent.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
@@ -243,6 +247,37 @@ void ABlasterCharacter::Destroyed()
 		Combat->EquippedWeapon->Destroy();
 	}
 }
+
+void ABlasterCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>())
+	{
+		if (UBlasterAbilitySystemComponent* ASC = PS->GetBlasterAbilitySystemComponent())
+		{
+			ASC->ClearAvatarActorInfoIfMatching(this);
+		}
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
+
+UAbilitySystemComponent* ABlasterCharacter::GetAbilitySystemComponent() const
+{
+	const ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>();
+	return PS ? PS->GetAbilitySystemComponent() : nullptr;
+}
+
+UBlasterAbilitySystemComponent* ABlasterCharacter::GetBlasterAbilitySystemComponent() const
+{
+	const ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>();
+	return PS ? PS->GetBlasterAbilitySystemComponent() : nullptr;
+}
+
+UBlasterAttributeSet* ABlasterCharacter::GetBlasterAttributeSet() const
+{
+	const ABlasterPlayerState* PS = GetPlayerState<ABlasterPlayerState>();
+	return PS ? PS->GetAttributeSet() : nullptr;
+}
 void ABlasterCharacter::HideCameraIfCharacterClose() const
 {
 	if (!IsLocallyControlled()) return;
@@ -277,47 +312,75 @@ void ABlasterCharacter::HideCameraIfCharacterClose() const
 }
 void ABlasterCharacter::ReceiveDamage(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatorController, AActor* DamageCauser)
 {
-	BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
-	if (bElimmed || BlasterGameMode == nullptr) return;
+	if (!HasAuthority() || bElimmed) return;
 
-	// Debug log: show incoming damage info
-	/*FString InstigatorName = InstigatorController ? InstigatorController->GetName() : FString("None");
-	FString DamageCauserName = DamageCauser ? DamageCauser->GetName() : FString("None");
-	UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s IncomingDamage=%.2f Instigator=%s DamageCauser=%s HealthBefore=%.2f"), *GetName(), Damage, *InstigatorName, *DamageCauserName, Health);
-	*/
-	Damage = BlasterGameMode->CalculateDamage(InstigatorController, Controller, Damage);
-
-	float DamageToHealth = Damage;
-	if (Shield > 0.f)
+	// 兼容桥接：尚未迁移的 OnTakeAnyDamage 来源（投射物/爆炸/霰弹/SSR）统一转发至 GAS 权威伤害入口
+	FBlasterDamageRequest Request;
+	Request.SourceController = InstigatorController;
+	if (InstigatorController && InstigatorController->GetPawn())
 	{
-		if (Shield >= Damage)
+		if (IAbilitySystemInterface* SourceASI = Cast<IAbilitySystemInterface>(InstigatorController->GetPawn()))
 		{
-			Shield = FMath::Clamp(Shield - Damage, 0.f, MaxShield);
-			DamageToHealth = 0.f;
+			Request.SourceASC = SourceASI->GetAbilitySystemComponent();
+		}
+	}
+	if (Request.SourceASC == nullptr && InstigatorController && InstigatorController->PlayerState)
+	{
+		if (IAbilitySystemInterface* SourceASI = Cast<IAbilitySystemInterface>(InstigatorController->PlayerState))
+		{
+			Request.SourceASC = SourceASI->GetAbilitySystemComponent();
+		}
+	}
+	Request.DamageCauser = DamageCauser;
+	Request.TargetActor = this;
+	Request.BaseDamage = Damage;
+	UBlasterAbilitySystemLibrary::ApplyBlasterDamage(this, Request);
+}
+
+void ABlasterCharacter::HandleGASDamageResolved(AController* AttackerController, AActor* DamageCauser, float TotalDamage, float ShieldDamage, float HealthDamage, bool bShieldBroken, bool bLethal)
+{
+	if (!HasAuthority() || bElimmed) return;
+
+	if (bLethal)
+	{
+		if (bEliminationClaimed) return;
+		bEliminationClaimed = true;
+
+		if (UBlasterAbilitySystemComponent* ASC = GetBlasterAbilitySystemComponent())
+		{
+			ASC->AddLooseGameplayTag(BlasterGameplayTags::State_Dead);
+		}
+
+		BlasterGameMode = BlasterGameMode == nullptr ? GetWorld()->GetAuthGameMode<ABlasterGameMode>() : BlasterGameMode;
+		BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
+		ABlasterPlayerController* AttackerPC = Cast<ABlasterPlayerController>(AttackerController);
+
+		if (BlasterGameMode && AttackerPC && AttackerPC->PlayerState && BlasterPlayerController && BlasterPlayerController->PlayerState)
+		{
+			BlasterGameMode->PlayerEliminated(this, BlasterPlayerController, AttackerPC);
 		}
 		else
 		{
-			DamageToHealth = FMath::Clamp(DamageToHealth - Shield, 0.f, Damage);
-			Shield = 0.f;
+			if (ABlasterPlayerState* VictimPS = GetPlayerState<ABlasterPlayerState>())
+			{
+				VictimPS->AddToDefeats(1);
+			}
+			Elim(false);
 		}
+		return;
 	}
 
-	Health = FMath::Clamp(Health - DamageToHealth, 0.f, MaxHealth);
-
-	//UE_LOG(LogTemp, Log, TEXT("ReceiveDamage: Damaged=%s AppliedDamage=%.2f HealthAfter=%.2f"), *GetName(), DamageToHealth, Health);
-
-	UpdateHUDHealth();
-	UpdateHUDShield();
-	PlayHitReactMontage();
-
-	if (Health == 0.f)
+	if (TotalDamage > 0.f)
 	{
-		if (BlasterGameMode)
-		{
-			BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
-			ABlasterPlayerController* AttackerController = Cast<ABlasterPlayerController>(InstigatorController);
-			BlasterGameMode->PlayerEliminated(this, BlasterPlayerController, AttackerController);
-		}
+		MulticastPlayHitReact();
+	}
+}
+
+void ABlasterCharacter::MulticastPlayHitReact_Implementation()
+{
+	if (!bElimmed)
+	{
+		PlayHitReactMontage();
 	}
 }
 
@@ -344,10 +407,60 @@ void ABlasterCharacter::InitAbilityActorInfo()
 	if (PS == nullptr) return;
 
 	UBlasterAbilitySystemComponent* ASC = PS->GetBlasterAbilitySystemComponent();
+	if (ASC == nullptr || PS->GetAttributeSet() == nullptr) return;
+
+	if (ASC->GetAvatarActor() != this || !bAbilityActorInfoInitialized)
+	{
+		// Owner = PlayerState（属性和 GE 都存那儿），Avatar = 本角色（技能要在世界里动手脚时靠它）
+		ASC->InitAbilityActorInfo(PS, this);
+		bAbilityActorInfoInitialized = true;
+
+		if (HasAuthority())
+		{
+			InitializeDefaultAttributes();
+		}
+	}
+
+	if (IsLocallyControlled())
+	{
+		if (ABlasterPlayerController* PC = Cast<ABlasterPlayerController>(GetController()))
+		{
+			PC->BindToAbilitySystem(ASC);
+		}
+	}
+}
+
+void ABlasterCharacter::InitializeDefaultAttributes()
+{
+	if (!HasAuthority() || bVitalAttributesInitialized) return;
+
+	UBlasterAbilitySystemComponent* ASC = GetBlasterAbilitySystemComponent();
 	if (ASC == nullptr) return;
 
-	// Owner = PlayerState（属性和 GE 都存那儿），Avatar = 本角色（技能要在世界里动手脚时靠它）
-	ASC->InitAbilityActorInfo(PS, this);
+	ASC->RemoveLooseGameplayTag(BlasterGameplayTags::State_Dead);
+
+	TSubclassOf<UGameplayEffect> VitalEffectClass = DefaultVitalAttributesEffect
+		? DefaultVitalAttributesEffect
+		: TSubclassOf<UGameplayEffect>(UGE_BlasterVitalInit::StaticClass());
+
+	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+	ContextHandle.AddSourceObject(this);
+
+	const FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(VitalEffectClass, 1.f, ContextHandle);
+	if (!SpecHandle.IsValid() || !SpecHandle.Data.IsValid())
+	{
+		UE_LOG(LogBlasterGAS, Error, TEXT("InitializeDefaultAttributes failed: invalid spec for %s on %s."),
+			*GetNameSafe(VitalEffectClass.Get()), *GetNameSafe(this));
+		return;
+	}
+
+	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_MaxHealth, MaxHealth);
+	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_Health, MaxHealth);
+	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_MaxShield, MaxShield);
+	SpecHandle.Data->SetSetByCallerMagnitude(BlasterGameplayTags::Data_Init_Shield, Shield);
+
+	ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	bVitalAttributesInitialized = true;
 }
 
 void ABlasterCharacter::PollInit()
@@ -358,6 +471,7 @@ void ABlasterCharacter::PollInit()
 		if (BlasterPlayerState)
 		{
 			OnPlayerStateInitialized();
+			InitAbilityActorInfo();
 
 			ABlasterGameState* BlasterGameState = Cast<ABlasterGameState>(UGameplayStatics::GetGameState(this));
 
@@ -374,8 +488,13 @@ void ABlasterCharacter::PollInit()
 		{
 			SpawnDefaultWeapon();
 			UpdateHUDAmmo();
-			UpdateHUDHealth();
-			UpdateHUDShield();
+			if (IsLocallyControlled())
+			{
+				if (UAbilitySystemComponent* ASC = GetAbilitySystemComponent())
+				{
+					BlasterPlayerController->BindToAbilitySystem(ASC);
+				}
+			}
 		}
 	}
 }
@@ -457,8 +576,6 @@ void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME_CONDITION(ABlasterCharacter, OverlappingWeapon, COND_OwnerOnly); //服务端只把更新信息复制给当前角色的ownership
-	DOREPLIFETIME(ABlasterCharacter, Health);
-	DOREPLIFETIME(ABlasterCharacter, Shield);
 	DOREPLIFETIME(ABlasterCharacter, bDisableGameplay);
 }
 
@@ -887,7 +1004,7 @@ void ABlasterCharacter::PlayFireMontage(bool bAiming)
 
 void ABlasterCharacter::PlayHitReactMontage()
 {
-	if (Combat == nullptr || Combat->EquippedWeapon == nullptr) return;
+	if (bElimmed) return;
 
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && HitReactMontage)
@@ -1013,29 +1130,12 @@ void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 #pragma endregion
 
 #pragma region HUD
-void ABlasterCharacter::OnRep_Health(float LastHealth)
-{
-	UpdateHUDHealth();
-	if (Health < LastHealth)
-	{
-		PlayHitReactMontage();
-	}
-}
-void ABlasterCharacter::OnRep_Shield(float LastShield)
-{
-	UpdateHUDShield();
-	if (Shield < LastShield)
-	{
-		PlayHitReactMontage();
-	}
-}
-
 void ABlasterCharacter::UpdateHUDHealth()
 {
 	BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
 	if (BlasterPlayerController)
 	{
-		BlasterPlayerController->SetHUDHealth(Health, MaxHealth);
+		BlasterPlayerController->SetHUDHealth(GetHealth(), GetMaxHealth());
 	}
 }
 void ABlasterCharacter::UpdateHUDShield()
@@ -1043,7 +1143,7 @@ void ABlasterCharacter::UpdateHUDShield()
 	BlasterPlayerController = BlasterPlayerController == nullptr ? Cast<ABlasterPlayerController>(Controller) : BlasterPlayerController;
 	if (BlasterPlayerController)
 	{
-		BlasterPlayerController->SetHUDShield(Shield, MaxShield);
+		BlasterPlayerController->SetHUDShield(GetShield(), GetMaxShield());
 	}
 }
 
@@ -1257,6 +1357,60 @@ float ABlasterCharacter::CalculateSpeed() const
 	FVector Velocity = GetVelocity();
 	Velocity.Z = 0.f;
 	return Velocity.Size();
+}
+
+float ABlasterCharacter::GetHealth() const
+{
+	if (const UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		return AS->GetHealth();
+	}
+	return MaxHealth;
+}
+
+void ABlasterCharacter::SetHealth(float Amount)
+{
+	if (!HasAuthority()) return;
+	if (UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		AS->SetHealth(FMath::Clamp(Amount, 0.f, AS->GetMaxHealth()));
+	}
+}
+
+float ABlasterCharacter::GetMaxHealth() const
+{
+	if (const UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		return AS->GetMaxHealth();
+	}
+	return MaxHealth;
+}
+
+float ABlasterCharacter::GetShield() const
+{
+	if (const UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		return AS->GetShield();
+	}
+	return Shield;
+}
+
+void ABlasterCharacter::SetShield(float Amount)
+{
+	if (!HasAuthority()) return;
+	if (UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		AS->SetShield(FMath::Clamp(Amount, 0.f, AS->GetMaxShield()));
+	}
+}
+
+float ABlasterCharacter::GetMaxShield() const
+{
+	if (const UBlasterAttributeSet* AS = GetBlasterAttributeSet())
+	{
+		return AS->GetMaxShield();
+	}
+	return MaxShield;
 }
 
 void ABlasterCharacter::SetHoldingTheFlag(bool bHolding)

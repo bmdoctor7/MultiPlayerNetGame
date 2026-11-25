@@ -1,5 +1,7 @@
 #include "HitScanWeapon.h"
 
+#include "AbilitySystemBlueprintLibrary.h"
+#include "Blaster/AbilitySystem/BlasterAbilitySystemLibrary.h"
 #include "Blaster/Character/BlasterCharacter.h"
 #include "Blaster/BlasterComponents/LagCompensationComponent.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
@@ -32,15 +34,18 @@ void AHitScanWeapon::Fire(const FVector& HitTarget)
 			bool bCauseAuthDamage = !bUseServerSideRewind || OwnerPawn->IsLocallyControlled();
 			if (HasAuthority() && bCauseAuthDamage)
 			{
-				const float DamageToCause = FireHit.BoneName.ToString() == FString("head") ? HeadShotDamage : Damage;
+				const bool bIsHeadShot = FireHit.BoneName.ToString() == FString("head");
+				const float DamageToCause = bIsHeadShot ? HeadShotDamage : Damage;
 
-				UGameplayStatics::ApplyDamage(
-					BlasterCharacter,
-					DamageToCause,
-					InstigatorController,
-					this,
-					UDamageType::StaticClass()
-				);
+				FBlasterDamageRequest DamageRequest;
+				DamageRequest.SourceController = InstigatorController;
+				DamageRequest.SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OwnerPawn);
+				DamageRequest.DamageCauser = this;
+				DamageRequest.TargetActor = BlasterCharacter;
+				DamageRequest.BaseDamage = DamageToCause;
+				DamageRequest.bIsHeadShot = bIsHeadShot;
+				DamageRequest.HitResult = FireHit;
+				UBlasterAbilitySystemLibrary::ApplyBlasterDamage(this, DamageRequest);
 			}
 			if (!HasAuthority() && bUseServerSideRewind)
 			{

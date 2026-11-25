@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AbilitySystemInterface.h"
 #include "InputMappingContext.h"
 #include "InputAction.h"
 #include "Blaster/BlasterTypes/CombatState.h"
@@ -14,6 +15,11 @@
 #include "GameFramework/Character.h"
 #include "BlasterCharacter.generated.h"
 
+class UAbilitySystemComponent;
+class UBlasterAbilitySystemComponent;
+class UBlasterAttributeSet;
+class UGameplayEffect;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLeftGame);
 
 UENUM(BlueprintType)
@@ -24,7 +30,7 @@ enum class EViewMode : uint8
 };
 
 UCLASS()
-class BLASTER_API ABlasterCharacter : public ACharacter,public IInteractWithCrosshairsInterface
+class BLASTER_API ABlasterCharacter : public ACharacter, public IInteractWithCrosshairsInterface, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 
@@ -35,14 +41,26 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Destroyed() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PostInitializeComponents() override; //组件装配完成后的依赖注入
 	void SpawnDefaultWeapon();
 	virtual void OnRep_ReplicatedMovement() override;
+
+	/** IAbilitySystemInterface：转发到 PlayerState 上持久持有的 ASC */
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	UBlasterAbilitySystemComponent* GetBlasterAbilitySystemComponent() const;
+	UBlasterAttributeSet* GetBlasterAttributeSet() const;
 
 	/** GAS：服务器在占有角色时初始化 ASC 的 ActorInfo */
 	virtual void PossessedBy(class AController* NewController) override;
 	/** GAS：客户端等 PlayerState 复制到达后初始化 ASC 的 ActorInfo */
 	virtual void OnRep_PlayerState() override;
+
+	/** AttributeSet 结算完 IncomingDamage 后的服务端统一回调（受击表现 / 唯一淘汰入口） */
+	void HandleGASDamageResolved(AController* AttackerController, AActor* DamageCauser, float TotalDamage, float ShieldDamage, float HealthDamage, bool bShieldBroken, bool bLethal);
+
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastPlayHitReact();
 	
 	UPROPERTY()
 	TMap<FName, class UBoxComponent*> HitCollisionBoxes;
@@ -126,6 +144,7 @@ protected:
 	virtual void BeginPlay() override;
 	void PollInit();  //初始化
 	void InitAbilityActorInfo(); //GAS：把 ASC 的 Owner/Avatar 指向 PlayerState / 本角色
+	void InitializeDefaultAttributes(); //GAS：服务端按出生配置初始化血盾属性
 	void OnPlayerStateInitialized();
 	void SetSpawnPoint(); //设置队伍出生点
 	UFUNCTION()
@@ -219,18 +238,21 @@ private:
 
 	EViewMode CurrentViewMode = EViewMode::ThirdPerson;
 
+	/** 出生配置基线（保留原字段名以兼容蓝图默认值覆盖，权威运行时数值归 UBlasterAttributeSet） */
 	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float MaxHealth = 100.f;
-	UPROPERTY(ReplicatedUsing = OnRep_Health, VisibleAnywhere, Category = "Player Stats")
-	float Health = 100.f;
-	UFUNCTION()
-	void OnRep_Health(float LastHealth);
 	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float MaxShield = 100.f;
-	UPROPERTY(ReplicatedUsing = OnRep_Shield, EditAnywhere, Category = "Player Stats")
+	UPROPERTY(EditAnywhere, Category = "Player Stats")
 	float Shield = 0.f;
-	UFUNCTION()
-	void OnRep_Shield(float LastShield);
+
+	/** 可选：蓝图配置的出生血盾初始化 GE；未配置时自动使用 C++ 默认 UGE_BlasterVitalInit */
+	UPROPERTY(EditDefaultsOnly, Category = "GAS|Attributes")
+	TSubclassOf<UGameplayEffect> DefaultVitalAttributesEffect;
+
+	bool bAbilityActorInfoInitialized = false;
+	bool bVitalAttributesInitialized = false;
+	bool bEliminationClaimed = false;
 	
 						/*  Elim  */
 	bool bElimmed = false;
@@ -343,12 +365,12 @@ public:
 	FORCEINLINE EViewMode GetViewMode() const { return CurrentViewMode; }
 	
 	float CalculateSpeed() const;
-	FORCEINLINE float GetHealth() const { return Health; }
-	FORCEINLINE void SetHealth(float Amount) { Health = Amount; }
-	FORCEINLINE float GetMaxHealth() const { return MaxHealth; }
-	FORCEINLINE float GetShield() const { return Shield; }
-	FORCEINLINE void SetShield(float Amount) { Shield = Amount; }
-	FORCEINLINE float GetMaxShield() const { return MaxShield; }
+	float GetHealth() const;
+	void SetHealth(float Amount);
+	float GetMaxHealth() const;
+	float GetShield() const;
+	void SetShield(float Amount);
+	float GetMaxShield() const;
 	
 	bool IsWeaponEquipped();
 	bool IsAiming();

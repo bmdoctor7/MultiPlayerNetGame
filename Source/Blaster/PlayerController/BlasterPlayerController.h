@@ -5,6 +5,9 @@
 #include "GameFramework/PlayerController.h"
 #include "BlasterPlayerController.generated.h"
 
+class UAbilitySystemComponent;
+struct FOnAttributeChangeData;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FHighPingDelegate, bool, bPingTooHigh);
 
 UCLASS()
@@ -14,6 +17,12 @@ class BLASTER_API ABlasterPlayerController : public APlayerController
 public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	/** GAS：绑定/刷新来自 PlayerState ASC 的血盾属性变化委托 */
+	void BindToAbilitySystem(UAbilitySystemComponent* InASC);
+	void UnbindFromAbilitySystem();
+	void RefreshVitalHUDFromASC();
 	
 	void BroadcastElim(APlayerState* Attacker, APlayerState* Victim);
 	
@@ -148,4 +157,16 @@ private:
 	float HighPingThreshold = 50.f;  //高ping警告阈值
 	UPROPERTY(EditAnywhere)
 	float CheckPingFrequency = 20.f;
+
+	// GAS HUD 属性订阅状态
+	void OnHealthAttributeChanged(const FOnAttributeChangeData& Data);
+	void OnMaxHealthAttributeChanged(const FOnAttributeChangeData& Data);
+	void OnShieldAttributeChanged(const FOnAttributeChangeData& Data);
+	void OnMaxShieldAttributeChanged(const FOnAttributeChangeData& Data);
+
+	TWeakObjectPtr<UAbilitySystemComponent> BoundASC;
+	FDelegateHandle HealthChangedDelegateHandle;
+	FDelegateHandle MaxHealthChangedDelegateHandle;
+	FDelegateHandle ShieldChangedDelegateHandle;
+	FDelegateHandle MaxShieldChangedDelegateHandle;
 };
