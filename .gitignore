@@ -77,3 +77,33 @@ DerivedDataCache/*
 
 # 虚幻盒子自动安装的 UnrealAgentLink 插件，不需要进版本库
 Plugins/UnrealAgentLink/
+
+# Plugin cache and saved files
+Plugins/**/Saved/*
+Plugins/**/DerivedDataCache/*
+
+# IDE / Editor local configs
+.idea/
+.vscode/
+*.code-workspace
+*.DotSettings.user
+.clangd/
+compile_commands.json
+
+# Debug symbols, crash dumps and logs
+*.pdb
+*.exp
+*.ilk
+*.dmp
+*.log
+
+# UE local personal folders & packaged builds
+Content/Developers/
+Content/Collections/
+StagedBuilds/
+ArchivedBuilds/
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+.DS_Store
