@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.6",
+	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -31,11 +31,11 @@
 			"Enabled": true
 		},
 		{
-			"Name": "UnrealAgentLink",
+			"Name": "GameplayAbilities",
 			"Enabled": true
 		},
 		{
-			"Name": "GameplayAbilities",
+			"Name": "Cascade",
 			"Enabled": true
 		}
 	]

@@ -19,6 +19,8 @@ class UAbilitySystemComponent;
 class UBlasterAbilitySystemComponent;
 class UBlasterAttributeSet;
 class UGameplayEffect;
+class UParticleSystem;
+class UParticleSystemComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLeftGame);
 

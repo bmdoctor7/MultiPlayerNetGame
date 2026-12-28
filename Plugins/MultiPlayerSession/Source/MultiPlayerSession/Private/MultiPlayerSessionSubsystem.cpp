@@ -116,7 +116,7 @@ void UMultiPlayerSessionSubsystem::FindSessions(int32 MaxSearchResults)
 	LastSessionSearch->MaxSearchResults = MaxSearchResults;
 	IOnlineSubsystem* RuntimeSubsystem = Online::GetSubsystem(GetWorld());
 	LastSessionSearch->bIsLanQuery = RuntimeSubsystem && RuntimeSubsystem->GetSubsystemName() == "NULL";
-	LastSessionSearch->QuerySettings.Set(SEARCH_PRESENCE, true, EOnlineComparisonOp::Equals);
+	LastSessionSearch->QuerySettings.Set(SEARCH_LOBBIES, true, EOnlineComparisonOp::Equals);
 	LastSessionSearch->QuerySettings.Set(SEARCH_KEYWORDS, FString(TEXT("BlasterSession")), EOnlineComparisonOp::Equals);
 
 	const ULocalPlayer* LocalPlayer = GetWorld() ? GetWorld()->GetFirstLocalPlayerFromController() : nullptr;
