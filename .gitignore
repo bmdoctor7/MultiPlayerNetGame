@@ -51,6 +51,13 @@ SourceArt/**/*.tga
 Binaries/*
 Plugins/**/Binaries/*
 
+# Keep prebuilt third-party libraries required by plugins (e.g. VRM4U assimp)
+!Plugins/**/ThirdParty/**/*.dll
+!Plugins/**/ThirdParty/**/*.lib
+!Plugins/**/ThirdParty/**/*.a
+!Plugins/**/ThirdParty/**/*.so
+!Plugins/**/ThirdParty/**/*.dylib
+
 # Builds
 Build/*
 
